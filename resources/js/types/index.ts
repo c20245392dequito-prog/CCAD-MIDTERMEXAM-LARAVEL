@@ -21,10 +21,17 @@ export interface NavItem {
     isActive?: boolean;
 }
 
+export interface FlashMessages {
+    success?: string | null;
+    error?: string | null;
+    status?: string | null;
+}
+
 export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
+    flash: FlashMessages;
     [key: string]: unknown;
 }
 
@@ -32,9 +39,10 @@ export interface User {
     id: number;
     name: string;
     email: string;
+    role: 'admin' | 'staff' | 'customer';
     avatar?: string;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+    [key: string]: unknown;
 }

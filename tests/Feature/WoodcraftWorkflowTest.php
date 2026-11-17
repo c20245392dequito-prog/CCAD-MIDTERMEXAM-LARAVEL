@@ -1,0 +1,209 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CustomOrder;
+use App\Models\Finish;
+use App\Models\FurnitureModel;
+use App\Models\User;
+use App\Models\WoodType;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class WoodcraftWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+    private User $staff;
+    private User $customer;
+    private FurnitureModel $model;
+    private WoodType $wood;
+    private Finish $finish;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::factory()->create([
+            'email' => 'admin@woodcraft.com',
+            'role' => 'admin',
+        ]);
+
+        $this->staff = User::factory()->create([
+            'email' => 'staff@woodcraft.com',
+            'role' => 'staff',
+        ]);
+
+        $this->customer = User::factory()->create([
+            'email' => 'customer@example.com',
+            'role' => 'customer',
+        ]);
+
+        $this->model = FurnitureModel::create([
+            'name' => 'Bespoke Oak Dining Table',
+            'description' => 'Solid dining table',
+            'base_cost' => 10000.00,
+        ]);
+
+        $this->wood = WoodType::create([
+            'name' => 'White Oak',
+        ]);
+
+        $this->finish = Finish::create([
+            'color_name' => 'Walnut Stain',
+        ]);
+    }
+
+    public function test_management_portal_authenticates_admin(): void
+    {
+        $response = $this->post('/management/login', [
+            'email' => 'admin@woodcraft.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($this->admin);
+        $response->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_management_portal_authenticates_staff(): void
+    {
+        $response = $this->post('/management/login', [
+            'email' => 'staff@woodcraft.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($this->staff);
+        $response->assertRedirect(route('staff.dashboard'));
+    }
+
+    public function test_management_portal_rejects_customer(): void
+    {
+        $response = $this->post('/management/login', [
+            'email' => 'customer@example.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertGuest();
+        $response->assertRedirect(route('customer.login'));
+    }
+
+    public function test_customer_portal_authenticates_customer(): void
+    {
+        $response = $this->post('/customer/login', [
+            'email' => 'customer@example.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($this->customer);
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_customer_can_submit_custom_order(): void
+    {
+        $this->actingAs($this->customer);
+
+        $response = $this->post('/customer/orders', [
+            'client_name' => 'Maria Customer',
+            'contact_email' => 'Customer@Example.com', // test email lowercase trimming
+            'furniture_model_id' => $this->model->id,
+            'wood_type_id' => $this->wood->id,
+            'finish_id' => $this->finish->id,
+            'custom_dimensions' => '<b>Length 200cm</b> x Width 100cm',
+            'customization_fee' => 2000,
+            'deposit_paid' => 1000,
+        ]);
+
+        $order = CustomOrder::first();
+
+        $this->assertNotNull($order);
+        $this->assertEquals($this->customer->id, $order->user_id);
+        $this->assertEquals('customer@example.com', $order->contact_email);
+        $this->assertEquals('Length 200cm x Width 100cm', $order->custom_dimensions);
+        $this->assertEquals('10000.00', $order->base_cost);
+        $this->assertEquals('12000.00', $order->total_price);
+        $this->assertEquals('Pending', $order->manufacturing_status);
+        $response->assertRedirect(route('customer.orders.track', $order->id));
+    }
+
+    public function test_in_production_status_rejected_when_deposit_below_40_percent(): void
+    {
+        $this->actingAs($this->admin);
+
+        $order = CustomOrder::create([
+            'client_name' => 'John Doe',
+            'contact_email' => 'john@example.com',
+            'furniture_model_id' => $this->model->id,
+            'wood_type_id' => $this->wood->id,
+            'finish_id' => $this->finish->id,
+            'custom_dimensions' => '100 x 50 cm',
+            'base_cost' => 10000,
+            'customization_fee' => 0,
+            'deposit_paid' => 2000, // 20% (< 40%)
+            'total_price' => 10000,
+            'manufacturing_status' => 'Pending',
+        ]);
+
+        $response = $this->patch("/staff/orders/{$order->id}/status", [
+            'manufacturing_status' => 'In Production',
+        ]);
+
+        $response->assertSessionHasErrors('deposit_paid');
+        $this->assertEquals('Pending', $order->fresh()->manufacturing_status);
+    }
+
+    public function test_in_production_allowed_when_deposit_meets_40_percent(): void
+    {
+        $this->actingAs($this->staff);
+
+        $order = CustomOrder::create([
+            'client_name' => 'John Doe',
+            'contact_email' => 'john@example.com',
+            'furniture_model_id' => $this->model->id,
+            'wood_type_id' => $this->wood->id,
+            'finish_id' => $this->finish->id,
+            'custom_dimensions' => '100 x 50 cm',
+            'base_cost' => 10000,
+            'customization_fee' => 0,
+            'deposit_paid' => 4000, // 40%
+            'total_price' => 10000,
+            'manufacturing_status' => 'Pending',
+        ]);
+
+        $response = $this->patch("/staff/orders/{$order->id}/status", [
+            'manufacturing_status' => 'In Production',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertEquals('In Production', $order->fresh()->manufacturing_status);
+    }
+
+    public function test_customer_cannot_track_another_customers_order(): void
+    {
+        $otherCustomer = User::factory()->create([
+            'email' => 'other@example.com',
+            'role' => 'customer',
+        ]);
+
+        $order = CustomOrder::create([
+            'user_id' => $otherCustomer->id,
+            'client_name' => 'Other Client',
+            'contact_email' => 'other@example.com',
+            'furniture_model_id' => $this->model->id,
+            'wood_type_id' => $this->wood->id,
+            'finish_id' => $this->finish->id,
+            'custom_dimensions' => '100 x 50 cm',
+            'base_cost' => 10000,
+            'customization_fee' => 0,
+            'deposit_paid' => 4000,
+            'total_price' => 10000,
+            'manufacturing_status' => 'Pending',
+        ]);
+
+        $this->actingAs($this->customer);
+
+        $response = $this->get("/customer/orders/{$order->id}/track");
+
+        $response->assertStatus(403);
+    }
+}

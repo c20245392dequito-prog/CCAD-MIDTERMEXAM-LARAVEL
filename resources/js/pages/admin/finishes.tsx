@@ -1,0 +1,210 @@
+import AppLayout from '@/layouts/app-layout';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Head, router, useForm } from '@inertiajs/react';
+import { Edit, Palette, Plus, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+
+type Finish = {
+    id: number;
+    color_name: string;
+    custom_orders_count: number;
+};
+
+type Props = {
+    finishes: {
+        data: Finish[];
+        links: any[];
+    };
+};
+
+export default function AdminFinishes({ finishes }: Props) {
+    const [editingFinish, setEditingFinish] = useState<Finish | null>(null);
+    const [isCreating, setIsCreating] = useState(false);
+
+    const createForm = useForm({
+        color_name: '',
+    });
+
+    const editForm = useForm({
+        color_name: '',
+    });
+
+    const handleCreateSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        createForm.post('/admin/finishes', {
+            onSuccess: () => {
+                createForm.reset();
+                setIsCreating(false);
+            },
+        });
+    };
+
+    const handleEditSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editingFinish) return;
+
+        editForm.put(`/admin/finishes/${editingFinish.id}`, {
+            onSuccess: () => {
+                setEditingFinish(null);
+            },
+        });
+    };
+
+    const openEdit = (finish: Finish) => {
+        setEditingFinish(finish);
+        editForm.setData({ color_name: finish.color_name });
+    };
+
+    const handleDelete = (id: number) => {
+        if (confirm('Are you sure you want to delete this finish?')) {
+            router.delete(`/admin/finishes/${id}`);
+        }
+    };
+
+    return (
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Administration', href: '/admin/dashboard' },
+                { title: 'Finishes & Stains', href: '/admin/finishes' },
+            ]}
+        >
+            <Head title="Manage Finishes — WOODCRAFT" />
+
+            <div className="min-h-screen bg-[#F4F0E8] p-4 sm:p-6 lg:p-8 font-sans text-[#35291F]">
+                <div className="mx-auto max-w-5xl space-y-6">
+                    {/* Header */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D8C7AF] pb-6">
+                        <div>
+                            <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                                Stains, Varnish & Tones
+                            </span>
+                            <h1 className="mt-1 font-serif text-3xl font-bold text-[#35291F]">
+                                Finishes & Stains Management
+                            </h1>
+                            <p className="mt-1 text-sm text-[#795C43]">
+                                Manage available furniture finish tones (e.g. Natural, Walnut, Espresso, Mahogany, Matte Black).
+                            </p>
+                        </div>
+
+                        <Button
+                            onClick={() => setIsCreating(true)}
+                            className="bg-[#795C43] hover:bg-[#35291F] text-white rounded-xl"
+                        >
+                            <Plus className="h-4 w-4 mr-1.5" />
+                            Add Finish Tone
+                        </Button>
+                    </div>
+
+                    {/* Table */}
+                    <div className="overflow-hidden rounded-2xl border border-[#D8C7AF] bg-white shadow-sm">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-[#F4F0E8]/70 text-xs uppercase tracking-wider text-[#795C43]">
+                                <tr>
+                                    <th className="px-6 py-4">ID</th>
+                                    <th className="px-6 py-4">Color / Stain Tone</th>
+                                    <th className="px-6 py-4">Associated Orders</th>
+                                    <th className="px-6 py-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#D8C7AF]/40">
+                                {finishes.data.map((f) => (
+                                    <tr key={f.id} className="hover:bg-[#F4F0E8]/30 transition">
+                                        <td className="px-6 py-4 font-mono font-bold text-[#35291F]">#{f.id}</td>
+                                        <td className="px-6 py-4 font-semibold text-[#35291F] flex items-center gap-2">
+                                            <Palette className="h-4 w-4 text-[#795C43]" />
+                                            {f.color_name}
+                                        </td>
+                                        <td className="px-6 py-4 text-xs text-[#795C43]">
+                                            {f.custom_orders_count} orders
+                                        </td>
+                                        <td className="px-6 py-4 text-right space-x-2">
+                                            <Button
+                                                onClick={() => openEdit(f)}
+                                                variant="outline"
+                                                className="border-[#D8C7AF] text-[#795C43] hover:bg-[#F4F0E8] text-xs py-1 px-2.5"
+                                            >
+                                                <Edit className="h-3.5 w-3.5 mr-1" />
+                                                Edit
+                                            </Button>
+                                            <Button
+                                                onClick={() => handleDelete(f.id)}
+                                                disabled={f.custom_orders_count > 0}
+                                                variant="destructive"
+                                                className="text-xs py-1 px-2.5 disabled:opacity-30"
+                                            >
+                                                <Trash2 className="h-3.5 w-3.5 mr-1" />
+                                                Delete
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {/* Create Modal */}
+            {isCreating && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+                    <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-[#D8C7AF]">
+                        <div className="flex items-center justify-between border-b border-[#D8C7AF] pb-3">
+                            <h3 className="font-serif font-bold text-lg text-[#35291F]">Add Finish Tone</h3>
+                            <button onClick={() => setIsCreating(false)} className="text-[#795C43]"><X className="h-5 w-5" /></button>
+                        </div>
+                        <form onSubmit={handleCreateSubmit} className="mt-4 space-y-4">
+                            <div>
+                                <Label htmlFor="f_name" className="text-xs uppercase text-[#35291F]">Finish / Stain Name</Label>
+                                <Input
+                                    id="f_name"
+                                    required
+                                    value={createForm.data.color_name}
+                                    onChange={(e) => createForm.setData('color_name', e.target.value)}
+                                    placeholder="e.g. Espresso Oak"
+                                    className="border-[#D8C7AF] mt-1"
+                                />
+                                <InputError message={createForm.errors.color_name} />
+                            </div>
+                            <div className="flex justify-end gap-2 pt-2">
+                                <Button type="button" variant="outline" onClick={() => setIsCreating(false)}>Cancel</Button>
+                                <Button type="submit" disabled={createForm.processing} className="bg-[#795C43] text-white">Save</Button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Edit Modal */}
+            {editingFinish && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+                    <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-[#D8C7AF]">
+                        <div className="flex items-center justify-between border-b border-[#D8C7AF] pb-3">
+                            <h3 className="font-serif font-bold text-lg text-[#35291F]">Edit Finish Tone</h3>
+                            <button onClick={() => setEditingFinish(null)} className="text-[#795C43]"><X className="h-5 w-5" /></button>
+                        </div>
+                        <form onSubmit={handleEditSubmit} className="mt-4 space-y-4">
+                            <div>
+                                <Label htmlFor="edit_f_name" className="text-xs uppercase text-[#35291F]">Finish / Stain Name</Label>
+                                <Input
+                                    id="edit_f_name"
+                                    required
+                                    value={editForm.data.color_name}
+                                    onChange={(e) => editForm.setData('color_name', e.target.value)}
+                                    className="border-[#D8C7AF] mt-1"
+                                />
+                                <InputError message={editForm.errors.color_name} />
+                            </div>
+                            <div className="flex justify-end gap-2 pt-2">
+                                <Button type="button" variant="outline" onClick={() => setEditingFinish(null)}>Cancel</Button>
+                                <Button type="submit" disabled={editForm.processing} className="bg-[#795C43] text-white">Save Changes</Button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </AppLayout>
+    );
+}

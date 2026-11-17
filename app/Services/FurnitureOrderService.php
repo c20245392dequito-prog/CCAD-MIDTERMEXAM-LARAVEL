@@ -27,12 +27,14 @@ class FurnitureOrderService
         });
     }
 
-    public function createOrder(array $data): CustomOrder
+    public function createOrder(array $data, ?int $userId = null): CustomOrder
     {
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $userId) {
             $furniture = FurnitureModel::findOrFail(
                 $data['furniture_model_id']
             );
+
+            $data['user_id'] = $userId ?? ($data['user_id'] ?? null);
 
             $data['contact_email'] = strtolower(
                 trim($data['contact_email'])
@@ -42,6 +44,7 @@ class FurnitureOrderService
                 $data['custom_dimensions']
             );
 
+            // Always enforce base cost from the database record
             $data['base_cost'] = $furniture->base_cost;
 
             $data['customization_fee'] = $data['customization_fee'] ?? 0;
@@ -55,11 +58,18 @@ class FurnitureOrderService
             $data['manufacturing_status'] =
                 $data['manufacturing_status'] ?? 'Pending';
 
+            // Check if initial deposit qualifies for In Production
             $this->checkDeposit(
                 $data['manufacturing_status'],
                 (float) $data['deposit_paid'],
                 (float) $data['total_price']
             );
+
+            if ((float) $data['deposit_paid'] >= ((float) $data['total_price'] * 0.40)) {
+                $data['deposit_verified'] = $data['deposit_verified'] ?? false;
+            } else {
+                $data['deposit_verified'] = false;
+            }
 
             return CustomOrder::create($data);
         });
@@ -115,6 +125,61 @@ class FurnitureOrderService
         });
     }
 
+    public function verifyDeposit(
+        CustomOrder $order,
+        float $amount,
+        int $verifiedByUserId
+    ): CustomOrder {
+        return DB::transaction(function () use ($order, $amount, $verifiedByUserId) {
+            $minDeposit = (float) $order->total_price * 0.40;
+
+            if ($amount < $minDeposit) {
+                throw ValidationException::withMessages([
+                    'deposit_paid' => "Verified deposit must be at least 40% of the total price (₱" . number_format($minDeposit, 2) . ").",
+                ]);
+            }
+
+            $order->update([
+                'deposit_paid' => $amount,
+                'deposit_verified' => true,
+                'deposit_verified_at' => now(),
+                'verified_by_user_id' => $verifiedByUserId,
+            ]);
+
+            return $order->refresh();
+        });
+    }
+
+    public function updateStatus(
+        CustomOrder $order,
+        string $status
+    ): CustomOrder {
+        return DB::transaction(function () use ($order, $status) {
+            $allowed = ['Pending', 'In Production', 'Completed', 'Cancelled'];
+
+            if (! in_array($status, $allowed, true)) {
+                throw ValidationException::withMessages([
+                    'manufacturing_status' => "Invalid status '{$status}'. Allowed: " . implode(', ', $allowed),
+                ]);
+            }
+
+            // Business rule: 40% deposit must be met before In Production
+            if ($status === 'In Production') {
+                $this->checkDeposit(
+                    $status,
+                    (float) $order->deposit_paid,
+                    (float) $order->total_price
+                );
+            }
+
+            $order->update([
+                'manufacturing_status' => $status,
+            ]);
+
+            return $order->refresh();
+        });
+    }
+
     private function cleanDimensions(string $dimensions): string
     {
         $dimensions = strip_tags($dimensions);
@@ -132,9 +197,10 @@ class FurnitureOrderService
             $status === 'In Production'
             && $deposit < ($total * 0.40)
         ) {
+            $minRequired = number_format($total * 0.40, 2);
             throw ValidationException::withMessages([
                 'deposit_paid' =>
-                    'A minimum 40% deposit is required before production.',
+                    "A minimum 40% deposit (₱{$minRequired}) is required before an order can enter production.",
             ]);
         }
     }

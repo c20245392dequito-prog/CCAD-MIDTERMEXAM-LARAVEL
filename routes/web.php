@@ -1,60 +1,96 @@
 <?php
 
-use App\Models\CustomOrder;
-use App\Models\FurnitureModel;
-use App\Http\Controllers\FurnitureModelController;
-use App\Http\Controllers\CustomOrderController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\FinishManagementController;
+use App\Http\Controllers\Admin\FurnitureModelManagementController;
+use App\Http\Controllers\Admin\WoodTypeManagementController;
+use App\Http\Controllers\Customer\CustomerPortalController;
+use App\Http\Controllers\Staff\StaffDashboardController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-// Homepage
+// Root Landing & Portal Director
 Route::get('/', function () {
-    return redirect()->route('login');
+    if (Auth::check()) {
+        $user = Auth::user();
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+        if ($user->role === 'staff') {
+            return redirect()->route('staff.dashboard');
+        }
+
+        return redirect()->route('customer.dashboard');
+    }
+
+    return redirect()->route('customer.login');
 })->name('home');
 
-// Dashboard
+// Universal Dashboard Resolver
 Route::get('/dashboard', function () {
-    return Inertia::render('dashboard', [
-        'totalOrders' => CustomOrder::count(),
+    $user = Auth::user();
 
-        'pendingOrders' => CustomOrder::where(
-            'manufacturing_status',
-            'Pending'
-        )->count(),
+    if ($user->role === 'admin') {
+        return app(AdminDashboardController::class)->dashboard();
+    }
+    if ($user->role === 'staff') {
+        return app(StaffDashboardController::class)->dashboard();
+    }
 
-        'productionOrders' => CustomOrder::where(
-            'manufacturing_status',
-            'In Production'
-        )->count(),
+    return app(CustomerPortalController::class)->dashboard();
+})->middleware(['auth'])->name('dashboard');
 
-        'completedOrders' => CustomOrder::where(
-            'manufacturing_status',
-            'Completed'
-        )->count(),
+// Customer Portal (Accessible to Customers)
+Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
+    Route::get('/dashboard', [CustomerPortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('/furniture', [CustomerPortalController::class, 'catalog'])->name('furniture');
+    Route::get('/customize', [CustomerPortalController::class, 'customize'])->name('customize');
+    Route::post('/orders', [CustomerPortalController::class, 'storeOrder'])->name('orders.store');
+    Route::get('/orders', [CustomerPortalController::class, 'myOrders'])->name('orders');
+    Route::get('/orders/{customOrder}/track', [CustomerPortalController::class, 'track'])->name('orders.track');
+});
 
-        'totalFurniture' => FurnitureModel::count(),
+// Production Staff Portal (Accessible to Staff and Admin)
+Route::middleware(['auth', 'role:staff,admin'])->prefix('staff')->name('staff.')->group(function () {
+    Route::get('/dashboard', [StaffDashboardController::class, 'dashboard'])->name('dashboard');
+    Route::get('/orders', [StaffDashboardController::class, 'queue'])->name('orders');
+    Route::patch('/orders/{customOrder}/status', [StaffDashboardController::class, 'updateStatus'])->name('orders.status');
+});
 
-        'recentOrders' => CustomOrder::with([
-            'furnitureModel',
-            'woodType',
-            'finish',
-        ])
-            ->latest()
-            ->take(5)
-            ->get(),
-    ]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Administrator Management Portal (Strictly Admin Only)
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'dashboard'])->name('dashboard');
+    Route::get('/orders', [AdminDashboardController::class, 'orders'])->name('orders');
+    Route::patch('/orders/{customOrder}/deposit', [AdminDashboardController::class, 'verifyDeposit'])->name('orders.deposit');
+    Route::patch('/orders/{customOrder}/status', [AdminDashboardController::class, 'updateStatus'])->name('orders.status');
 
-// Furniture Models
-Route::resource('furniture-models', FurnitureModelController::class)
-    ->only(['index', 'create', 'store', 'update']);
+    // Furniture Models Management
+    Route::get('/furniture-models', [FurnitureModelManagementController::class, 'index'])->name('furniture-models.index');
+    Route::post('/furniture-models', [FurnitureModelManagementController::class, 'store'])->name('furniture-models.store');
+    Route::put('/furniture-models/{furnitureModel}', [FurnitureModelManagementController::class, 'update'])->name('furniture-models.update');
+    Route::delete('/furniture-models/{furnitureModel}', [FurnitureModelManagementController::class, 'destroy'])->name('furniture-models.destroy');
 
-// Custom Orders
-Route::resource('custom-orders', CustomOrderController::class)
-    ->only(['index', 'create', 'store', 'update']);
+    // Wood Types Management
+    Route::get('/wood-types', [WoodTypeManagementController::class, 'index'])->name('wood-types.index');
+    Route::post('/wood-types', [WoodTypeManagementController::class, 'store'])->name('wood-types.store');
+    Route::put('/wood-types/{woodType}', [WoodTypeManagementController::class, 'update'])->name('wood-types.update');
+    Route::delete('/wood-types/{woodType}', [WoodTypeManagementController::class, 'destroy'])->name('wood-types.destroy');
 
-// Authentication routes
+    // Finishes Management
+    Route::get('/finishes', [FinishManagementController::class, 'index'])->name('finishes.index');
+    Route::post('/finishes', [FinishManagementController::class, 'store'])->name('finishes.store');
+    Route::put('/finishes/{finish}', [FinishManagementController::class, 'update'])->name('finishes.update');
+    Route::delete('/finishes/{finish}', [FinishManagementController::class, 'destroy'])->name('finishes.destroy');
+
+    // User Management
+    Route::get('/users', [AdminDashboardController::class, 'users'])->name('users.index');
+    Route::patch('/users/{user}/role', [AdminDashboardController::class, 'updateUserRole'])->name('users.role');
+});
+
+// Backward-Compatibility Aliases
+Route::redirect('/custom-orders', '/dashboard')->name('custom-orders.index');
+Route::redirect('/furniture-models', '/dashboard')->name('furniture-models.index');
+
+// Authentication & Settings routes
 require __DIR__ . '/auth.php';
-
-// Settings routes
 require __DIR__ . '/settings.php';
