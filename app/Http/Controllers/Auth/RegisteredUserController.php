@@ -56,24 +56,27 @@ class RegisteredUserController extends Controller
             ]);
         }
 
-        // Assign selected role (Staff or Customer) directly without passcode friction
+        // Assign selected role (Staff or Customer)
         $assignedRole = ($requestedRole === 'staff') ? 'staff' : 'customer';
+        $approvalStatus = ($assignedRole === 'staff') ? 'pending' : 'approved';
 
         $user = User::create([
             'name' => $request->name,
             'email' => strtolower(trim($request->email)),
             'password' => Hash::make($request->password),
             'role' => $assignedRole,
+            'approval_status' => $approvalStatus,
         ]);
 
         event(new Registered($user));
 
-        Auth::login($user);
-
+        // Workshop Staff accounts require Administrator approval before first login
         if ($user->role === 'staff') {
-            return redirect()->intended(route('staff.dashboard', absolute: false))
-                ->with('success', 'Production Staff account registered successfully!');
+            return redirect()->route('login', ['role' => 'staff'])
+                ->with('success', 'Staff account registered successfully! Your account is currently pending Administrator approval. You will be able to log in once an administrator reviews and approves your account.');
         }
+
+        Auth::login($user);
 
         return redirect()->intended(route('dashboard', absolute: false))
             ->with('success', 'Welcome to WOODCRAFT! Your account has been created.');

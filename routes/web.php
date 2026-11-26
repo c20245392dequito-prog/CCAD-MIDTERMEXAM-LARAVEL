@@ -17,7 +17,11 @@ Route::get('/', function () {
             return redirect()->route('admin.dashboard');
         }
         if ($user->role === 'staff') {
-            return redirect()->route('staff.dashboard');
+            if ($user->approval_status === 'approved') {
+                return redirect()->route('staff.dashboard');
+            }
+            Auth::logout();
+            return redirect()->route('login')->with('error', 'Your staff account is pending administrator approval.');
         }
 
         return redirect()->route('customer.dashboard');
@@ -34,6 +38,10 @@ Route::get('/dashboard', function () {
         return app(AdminDashboardController::class)->dashboard();
     }
     if ($user->role === 'staff') {
+        if ($user->approval_status !== 'approved') {
+            Auth::logout();
+            return redirect()->route('login')->with('error', 'Your staff account is pending administrator approval.');
+        }
         return app(StaffDashboardController::class)->dashboard();
     }
 
@@ -85,6 +93,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // User Management
     Route::get('/users', [AdminDashboardController::class, 'users'])->name('users.index');
     Route::patch('/users/{user}/role', [AdminDashboardController::class, 'updateUserRole'])->name('users.role');
+    Route::patch('/users/{user}/approve', [AdminDashboardController::class, 'approveStaff'])->name('users.approve');
+    Route::patch('/users/{user}/cancel', [AdminDashboardController::class, 'cancelStaff'])->name('users.cancel');
 });
 
 // Backward-Compatibility Aliases

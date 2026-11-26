@@ -138,7 +138,7 @@ class WoodcraftWorkflowTest extends TestCase
         $this->assertStringContainsString('reset-password', $response->headers->get('Location'));
     }
 
-    public function test_registration_supports_staff_account_creation(): void
+    public function test_registration_creates_pending_staff_account_requiring_admin_approval(): void
     {
         $response = $this->post('/register', [
             'name' => 'New Staff Woodworker',
@@ -148,11 +148,85 @@ class WoodcraftWorkflowTest extends TestCase
             'role' => 'staff',
         ]);
 
-        $this->assertAuthenticated();
+        $this->assertGuest();
         $user = User::where('email', 'newstaff@woodcraft.com')->first();
         $this->assertNotNull($user);
         $this->assertEquals('staff', $user->role);
-        $response->assertRedirect(route('staff.dashboard'));
+        $this->assertEquals('pending', $user->approval_status);
+        $response->assertRedirect(route('login', ['role' => 'staff']));
+        $response->assertSessionHas('success');
+    }
+
+    public function test_pending_staff_account_cannot_login(): void
+    {
+        $pendingStaff = User::factory()->create([
+            'email' => 'pendingstaff@woodcraft.com',
+            'password' => bcrypt('password'),
+            'role' => 'staff',
+            'approval_status' => 'pending',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'pendingstaff@woodcraft.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors('email');
+    }
+
+    public function test_admin_can_approve_staff_account(): void
+    {
+        $pendingStaff = User::factory()->create([
+            'email' => 'craftsman@woodcraft.com',
+            'role' => 'staff',
+            'approval_status' => 'pending',
+        ]);
+
+        $this->actingAs($this->admin);
+
+        $response = $this->patch("/admin/users/{$pendingStaff->id}/approve");
+
+        $response->assertSessionHas('success');
+        $this->assertEquals('approved', $pendingStaff->fresh()->approval_status);
+
+        // Once approved, staff can log in successfully
+        $this->post('/logout');
+
+        $loginResponse = $this->post('/login', [
+            'email' => 'craftsman@woodcraft.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($pendingStaff);
+        $loginResponse->assertRedirect(route('staff.dashboard'));
+    }
+
+    public function test_admin_can_cancel_staff_account(): void
+    {
+        $pendingStaff = User::factory()->create([
+            'email' => 'unwantedstaff@woodcraft.com',
+            'role' => 'staff',
+            'approval_status' => 'pending',
+        ]);
+
+        $this->actingAs($this->admin);
+
+        $response = $this->patch("/admin/users/{$pendingStaff->id}/cancel");
+
+        $response->assertSessionHas('success');
+        $this->assertEquals('rejected', $pendingStaff->fresh()->approval_status);
+
+        // Cancelled staff cannot log in
+        $this->post('/logout');
+
+        $loginResponse = $this->post('/login', [
+            'email' => 'unwantedstaff@woodcraft.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertGuest();
+        $loginResponse->assertSessionHasErrors('email');
     }
 
     public function test_customer_can_submit_custom_order(): void

@@ -2,7 +2,20 @@ import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Head, router, usePage } from '@inertiajs/react';
 import { type SharedData } from '@/types';
-import { Shield, ShieldAlert, ShieldCheck, UserCheck, Users, X } from 'lucide-react';
+import {
+    AlertCircle,
+    Check,
+    CheckCircle2,
+    Clock,
+    Shield,
+    ShieldAlert,
+    ShieldCheck,
+    UserCheck,
+    Users,
+    Wrench,
+    X,
+    XCircle,
+} from 'lucide-react';
 import { useState } from 'react';
 
 type UserItem = {
@@ -10,6 +23,7 @@ type UserItem = {
     name: string;
     email: string;
     role: 'admin' | 'staff' | 'customer';
+    approval_status?: 'pending' | 'approved' | 'rejected';
     custom_orders_count: number;
     created_at: string;
 };
@@ -19,31 +33,63 @@ type Props = {
         data: UserItem[];
         links: any[];
     };
+    pendingStaff?: UserItem[];
 };
 
-export default function AdminUsers({ users }: Props) {
+export default function AdminUsers({ users, pendingStaff = [] }: Props) {
     const { auth } = usePage<SharedData>().props;
     const currentAdminId = auth.user?.id;
 
     const [selectedUser, setSelectedUser] = useState<UserItem | null>(null);
     const [selectedRole, setSelectedRole] = useState<'admin' | 'staff' | 'customer'>('customer');
+    const [selectedStatus, setSelectedStatus] = useState<'pending' | 'approved' | 'rejected'>('approved');
 
     const openRoleModal = (user: UserItem) => {
         setSelectedUser(user);
         setSelectedRole(user.role);
+        setSelectedStatus(user.approval_status || 'approved');
     };
 
     const handleRoleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!selectedUser) return;
 
-        router.patch(`/admin/users/${selectedUser.id}/role`, {
-            role: selectedRole,
-        }, {
-            onSuccess: () => {
-                setSelectedUser(null);
+        router.patch(
+            `/admin/users/${selectedUser.id}/role`,
+            {
+                role: selectedRole,
+                approval_status: selectedStatus,
             },
-        });
+            {
+                onSuccess: () => {
+                    setSelectedUser(null);
+                },
+            }
+        );
+    };
+
+    const handleApproveStaff = (user: UserItem) => {
+        if (confirm(`Approve workshop staff account for "${user.name}" (${user.email})? They will be granted full access to the production workshop.`)) {
+            router.patch(
+                `/admin/users/${user.id}/approve`,
+                {},
+                {
+                    preserveScroll: true,
+                }
+            );
+        }
+    };
+
+    const handleCancelStaff = (user: UserItem) => {
+        if (confirm(`Cancel/Decline staff registration for "${user.name}" (${user.email})?`)) {
+            router.patch(
+                `/admin/users/${user.id}/cancel`,
+                {},
+                {
+                    preserveScroll: true,
+                }
+            );
+        }
     };
 
     const getRoleBadge = (role: string) => {
@@ -57,6 +103,41 @@ export default function AdminUsers({ users }: Props) {
         }
     };
 
+    const getApprovalBadge = (status?: string, role?: string) => {
+        if (role !== 'staff') {
+            return (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                    <CheckCircle2 className="h-3 w-3" />
+                    Active
+                </span>
+            );
+        }
+
+        switch (status) {
+            case 'approved':
+                return (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 border border-emerald-300">
+                        <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                        Approved
+                    </span>
+                );
+            case 'rejected':
+                return (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-800 border border-rose-300">
+                        <XCircle className="h-3 w-3 text-rose-600" />
+                        Cancelled
+                    </span>
+                );
+            default:
+                return (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-300 animate-pulse">
+                        <Clock className="h-3 w-3 text-amber-600" />
+                        Pending Approval
+                    </span>
+                );
+        }
+    };
+
     return (
         <AppLayout
             breadcrumbs={[
@@ -64,7 +145,7 @@ export default function AdminUsers({ users }: Props) {
                 { title: 'User Management', href: '/admin/users' },
             ]}
         >
-            <Head title="User Role Management — WOODCRAFT Administrator" />
+            <Head title="User Role & Staff Approvals — WOODCRAFT Administrator" />
 
             <div className="min-h-screen bg-[#F4F0E8] p-4 sm:p-6 lg:p-8 font-sans text-[#35291F]">
                 <div className="mx-auto max-w-6xl space-y-6">
@@ -75,33 +156,107 @@ export default function AdminUsers({ users }: Props) {
                                 Access Control & Security
                             </span>
                             <h1 className="mt-1 font-serif text-3xl font-bold text-[#35291F]">
-                                User & Role Management
+                                User & Staff Governance
                             </h1>
                             <p className="mt-1 text-sm text-[#795C43]">
-                                Review registered accounts, assign Production Staff permissions, or appoint Administrators.
+                                Review registered accounts, approve or cancel pending Workshop Staff applications, and manage role permissions.
                             </p>
                         </div>
                     </div>
 
+                    {/* Pending Staff Approvals Section */}
+                    {pendingStaff && pendingStaff.length > 0 && (
+                        <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/80 p-5 shadow-sm space-y-4">
+                            <div className="flex items-center justify-between border-b border-amber-200 pb-3">
+                                <div className="flex items-center gap-2">
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-200 text-amber-900">
+                                        <Clock className="h-4 w-4" />
+                                    </div>
+                                    <div>
+                                        <h2 className="font-serif font-bold text-lg text-amber-950">
+                                            Pending Workshop Staff Approvals ({pendingStaff.length})
+                                        </h2>
+                                        <p className="text-xs text-amber-800">
+                                            The following users have registered as Workshop Staff and require administrator approval before logging in.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                {pendingStaff.map((staff) => (
+                                    <div
+                                        key={staff.id}
+                                        className="rounded-xl border border-amber-200 bg-white p-4 shadow-sm flex flex-col justify-between gap-3"
+                                    >
+                                        <div className="space-y-1">
+                                            <div className="flex items-center justify-between">
+                                                <span className="font-bold text-sm text-[#35291F] flex items-center gap-1.5">
+                                                    <Wrench className="h-4 w-4 text-[#795C43]" />
+                                                    {staff.name}
+                                                </span>
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200">
+                                                    Pending
+                                                </span>
+                                            </div>
+                                            <div className="text-xs text-[#795C43] font-mono">{staff.email}</div>
+                                            <div className="text-[11px] text-stone-500">
+                                                Registered: {new Date(staff.created_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })}
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-2 pt-2 border-t border-stone-100">
+                                            <Button
+                                                onClick={() => handleApproveStaff(staff)}
+                                                className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs py-1.5 h-auto shadow-sm"
+                                            >
+                                                <Check className="h-3.5 w-3.5 mr-1" />
+                                                Approve Staff
+                                            </Button>
+                                            <Button
+                                                onClick={() => handleCancelStaff(staff)}
+                                                variant="outline"
+                                                className="border-rose-300 text-rose-700 hover:bg-rose-50 text-xs py-1.5 h-auto"
+                                            >
+                                                <X className="h-3.5 w-3.5 mr-1" />
+                                                Cancel / Decline
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
                     {/* Users Table */}
                     <div className="overflow-hidden rounded-2xl border border-[#D8C7AF] bg-white shadow-sm">
+                        <div className="px-6 py-4 border-b border-[#D8C7AF]/50 bg-[#F4F0E8]/40 flex items-center justify-between">
+                            <h2 className="font-serif font-bold text-base text-[#35291F]">
+                                System Accounts Directory
+                            </h2>
+                            <span className="text-xs text-[#795C43]">
+                                Showing all Customers, Workshop Staff, and Administrators
+                            </span>
+                        </div>
                         <table className="w-full text-left text-sm">
                             <thead className="bg-[#F4F0E8]/70 text-xs uppercase tracking-wider text-[#795C43]">
                                 <tr>
                                     <th className="px-6 py-4">ID</th>
                                     <th className="px-6 py-4">User Details</th>
-                                    <th className="px-6 py-4">Current Role</th>
-                                    <th className="px-6 py-4">Orders Placed</th>
-                                    <th className="px-6 py-4">Registered On</th>
-                                    <th className="px-6 py-4 text-right">Role Governance</th>
+                                    <th className="px-6 py-4">Role</th>
+                                    <th className="px-6 py-4">Status</th>
+                                    <th className="px-6 py-4">Orders</th>
+                                    <th className="px-6 py-4">Registered</th>
+                                    <th className="px-6 py-4 text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-[#D8C7AF]/40">
                                 {users.data.map((user) => {
                                     const isSelf = user.id === currentAdminId;
+                                    const isStaffPending = user.role === 'staff' && user.approval_status === 'pending';
 
                                     return (
-                                        <tr key={user.id} className="hover:bg-[#F4F0E8]/30 transition">
+                                        <tr key={user.id} className={`hover:bg-[#F4F0E8]/30 transition ${isStaffPending ? 'bg-amber-50/40' : ''}`}>
                                             <td className="px-6 py-4 font-mono font-bold text-[#35291F]">#{user.id}</td>
                                             <td className="px-6 py-4">
                                                 <div className="font-semibold text-[#35291F] flex items-center gap-1.5">
@@ -112,12 +267,15 @@ export default function AdminUsers({ users }: Props) {
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="text-xs text-[#795C43]">{user.email}</div>
+                                                <div className="text-xs text-[#795C43] font-mono">{user.email}</div>
                                             </td>
                                             <td className="px-6 py-4">
                                                 <span className={`inline-flex rounded-full px-3 py-0.5 text-xs font-semibold uppercase tracking-wider ${getRoleBadge(user.role)}`}>
                                                     {user.role}
                                                 </span>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                {getApprovalBadge(user.approval_status, user.role)}
                                             </td>
                                             <td className="px-6 py-4 text-xs font-medium text-[#795C43]">
                                                 {user.custom_orders_count} orders
@@ -126,15 +284,39 @@ export default function AdminUsers({ users }: Props) {
                                                 {new Date(user.created_at).toLocaleDateString('en-PH', { dateStyle: 'medium' })}
                                             </td>
                                             <td className="px-6 py-4 text-right">
-                                                <Button
-                                                    onClick={() => openRoleModal(user)}
-                                                    disabled={isSelf}
-                                                    variant="outline"
-                                                    className="border-[#D8C7AF] text-[#795C43] hover:bg-[#F4F0E8] text-xs py-1 px-3 disabled:opacity-40"
-                                                >
-                                                    <ShieldCheck className="h-3.5 w-3.5 mr-1" />
-                                                    Change Role
-                                                </Button>
+                                                <div className="inline-flex items-center gap-1.5">
+                                                    {isStaffPending && (
+                                                        <>
+                                                            <Button
+                                                                onClick={() => handleApproveStaff(user)}
+                                                                className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs py-1 px-2.5 h-auto"
+                                                                title="Approve Staff Account"
+                                                            >
+                                                                <Check className="h-3.5 w-3.5 mr-1" />
+                                                                Approve
+                                                            </Button>
+                                                            <Button
+                                                                onClick={() => handleCancelStaff(user)}
+                                                                variant="outline"
+                                                                className="border-rose-300 text-rose-700 hover:bg-rose-50 text-xs py-1 px-2.5 h-auto"
+                                                                title="Cancel / Decline Staff Account"
+                                                            >
+                                                                <X className="h-3.5 w-3.5 mr-1" />
+                                                                Cancel
+                                                            </Button>
+                                                        </>
+                                                    )}
+
+                                                    <Button
+                                                        onClick={() => openRoleModal(user)}
+                                                        disabled={isSelf}
+                                                        variant="outline"
+                                                        className="border-[#D8C7AF] text-[#795C43] hover:bg-[#F4F0E8] text-xs py-1 px-3 disabled:opacity-40"
+                                                    >
+                                                        <ShieldCheck className="h-3.5 w-3.5 mr-1" />
+                                                        Manage
+                                                    </Button>
+                                                </div>
                                             </td>
                                         </tr>
                                     );
@@ -145,13 +327,13 @@ export default function AdminUsers({ users }: Props) {
                 </div>
             </div>
 
-            {/* Change Role Modal */}
+            {/* Change Role & Status Modal */}
             {selectedUser && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
                     <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-[#D8C7AF]">
                         <div className="flex items-center justify-between border-b border-[#D8C7AF] pb-3">
                             <h3 className="font-serif font-bold text-lg text-[#35291F]">
-                                Assign System Role
+                                Manage Account & Permissions
                             </h3>
                             <button onClick={() => setSelectedUser(null)} className="text-[#795C43]">
                                 <X className="h-5 w-5" />
@@ -163,11 +345,12 @@ export default function AdminUsers({ users }: Props) {
                                 <div><span className="font-semibold">User:</span> {selectedUser.name}</div>
                                 <div><span className="font-semibold">Email:</span> {selectedUser.email}</div>
                                 <div><span className="font-semibold">Current Role:</span> <span className="uppercase font-bold">{selectedUser.role}</span></div>
+                                <div><span className="font-semibold">Approval Status:</span> <span className="uppercase font-bold">{selectedUser.approval_status || 'approved'}</span></div>
                             </div>
 
                             <div>
                                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#35291F] mb-1">
-                                    Select New System Role
+                                    System Role
                                 </label>
                                 <select
                                     value={selectedRole}
@@ -180,12 +363,29 @@ export default function AdminUsers({ users }: Props) {
                                 </select>
                             </div>
 
+                            {selectedRole === 'staff' && (
+                                <div>
+                                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#35291F] mb-1">
+                                        Staff Approval Status
+                                    </label>
+                                    <select
+                                        value={selectedStatus}
+                                        onChange={(e) => setSelectedStatus(e.target.value as any)}
+                                        className="w-full rounded-xl border border-[#D8C7AF] p-2.5 text-sm text-[#35291F] focus:ring-[#795C43]"
+                                    >
+                                        <option value="approved">Approved & Active (Can log in)</option>
+                                        <option value="pending">Pending Approval (Awaiting admin)</option>
+                                        <option value="rejected">Cancelled / Declined (Cannot log in)</option>
+                                    </select>
+                                </div>
+                            )}
+
                             <div className="flex justify-end gap-2 pt-2">
                                 <Button type="button" variant="outline" onClick={() => setSelectedUser(null)}>
                                     Cancel
                                 </Button>
                                 <Button type="submit" className="bg-[#795C43] hover:bg-[#35291F] text-white">
-                                    Update Role
+                                    Save Changes
                                 </Button>
                             </div>
                         </form>

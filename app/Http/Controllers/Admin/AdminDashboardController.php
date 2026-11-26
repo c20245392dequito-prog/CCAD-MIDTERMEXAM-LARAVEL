@@ -32,6 +32,7 @@ class AdminDashboardController extends Controller
 
         $totalCustomers = User::where('role', 'customer')->count();
         $totalStaff = User::where('role', 'staff')->count();
+        $pendingStaffCount = User::where('role', 'staff')->where('approval_status', 'pending')->count();
 
         $recentOrders = CustomOrder::with(['furnitureModel', 'woodType', 'finish', 'user', 'verifiedBy'])
             ->latest()
@@ -48,6 +49,7 @@ class AdminDashboardController extends Controller
             'totalDeposits' => $totalDeposits,
             'totalCustomers' => $totalCustomers,
             'totalStaff' => $totalStaff,
+            'pendingStaffCount' => $pendingStaffCount,
             'recentOrders' => $recentOrders,
         ]);
     }
@@ -113,15 +115,47 @@ class AdminDashboardController extends Controller
             ->latest()
             ->paginate(15);
 
+        $pendingStaff = User::where('role', 'staff')
+            ->where('approval_status', 'pending')
+            ->latest()
+            ->get();
+
         return Inertia::render('admin/users', [
             'users' => $users,
+            'pendingStaff' => $pendingStaff,
         ]);
+    }
+
+    public function approveStaff(Request $request, User $user): RedirectResponse
+    {
+        if ($user->role !== 'staff') {
+            return back()->with('error', 'User is not a staff member.');
+        }
+
+        $user->update(['approval_status' => 'approved']);
+
+        return back()->with('success', "Workshop Staff account for '{$user->name}' ({$user->email}) has been APPROVED and activated.");
+    }
+
+    public function cancelStaff(Request $request, User $user): RedirectResponse
+    {
+        if ($user->id === Auth::id()) {
+            return back()->with('error', 'You cannot cancel your own account.');
+        }
+
+        $userName = $user->name;
+        $userEmail = $user->email;
+
+        $user->update(['approval_status' => 'rejected']);
+
+        return back()->with('success', "Staff account application for '{$userName}' ({$userEmail}) has been CANCELLED.");
     }
 
     public function updateUserRole(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
             'role' => 'required|string|in:admin,staff,customer',
+            'approval_status' => 'nullable|string|in:pending,approved,rejected',
         ]);
 
         // Security safeguard: Administrator cannot demote their own account
@@ -129,8 +163,15 @@ class AdminDashboardController extends Controller
             return back()->with('error', 'You cannot change your own administrator role.');
         }
 
-        $user->update(['role' => $validated['role']]);
+        $updateData = ['role' => $validated['role']];
+        if (isset($validated['approval_status'])) {
+            $updateData['approval_status'] = $validated['approval_status'];
+        } elseif ($validated['role'] === 'customer' || $validated['role'] === 'admin') {
+            $updateData['approval_status'] = 'approved';
+        }
 
-        return back()->with('success', "Updated role for user '{$user->name}' to [{$validated['role']}].");
+        $user->update($updateData);
+
+        return back()->with('success', "Updated user '{$user->name}' to role [{$validated['role']}] with status [{$user->approval_status}].");
     }
 }

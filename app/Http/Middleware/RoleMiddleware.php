@@ -22,6 +22,14 @@ class RoleMiddleware
             return redirect()->guest(route('login'));
         }
 
+        if ($user->role === 'staff' && $user->approval_status !== 'approved') {
+            \Illuminate\Support\Facades\Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->with('error', 'Your staff account is pending Administrator approval.');
+        }
+
         if (! in_array($user->role, $roles, true)) {
             if ($request->expectsJson()) {
                 abort(403, 'You do not have permission to access this area.');

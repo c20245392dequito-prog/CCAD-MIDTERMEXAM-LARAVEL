@@ -39,6 +39,7 @@ type Props = {
     totalDeposits: number;
     totalCustomers: number;
     totalStaff: number;
+    pendingStaffCount?: number;
     recentOrders: Order[];
 };
 
@@ -72,6 +73,7 @@ export default function AdminDashboard({
     totalDeposits,
     totalCustomers,
     totalStaff,
+    pendingStaffCount = 0,
     recentOrders,
 }: Props) {
     return (
@@ -113,9 +115,40 @@ export default function AdminDashboard({
                             >
                                 <Users className="h-4 w-4" />
                                 Manage Users
+                                {pendingStaffCount > 0 && (
+                                    <span className="ml-1 rounded-full bg-amber-500 px-1.5 py-0.2 text-[10px] font-bold text-white">
+                                        {pendingStaffCount}
+                                    </span>
+                                )}
                             </Link>
                         </div>
                     </div>
+
+                    {/* Pending Staff Approval Alert Banner */}
+                    {pendingStaffCount > 0 && (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 text-amber-900 shadow-sm">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-200 text-amber-800">
+                                    <Clock className="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <div className="font-bold text-sm sm:text-base">
+                                        Action Required: {pendingStaffCount} Staff Registration{pendingStaffCount > 1 ? 's' : ''} Pending Approval
+                                    </div>
+                                    <div className="text-xs text-amber-700">
+                                        New production staff account{pendingStaffCount > 1 ? 's have' : ' has'} been submitted and require{pendingStaffCount === 1 ? 's' : ''} administrator approval or cancellation.
+                                    </div>
+                                </div>
+                            </div>
+                            <Link
+                                href="/admin/users"
+                                className="inline-flex items-center gap-1.5 shrink-0 rounded-xl bg-amber-800 px-4 py-2 text-xs font-bold text-white shadow hover:bg-amber-900 transition"
+                            >
+                                Review & Approve Staff
+                                <ArrowRight className="h-4 w-4" />
+                            </Link>
+                        </div>
+                    )}
 
                     {/* Financial & Order Metric Cards */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -3,10 +3,13 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { type SharedData } from '@/types';
 import {
+    AlertCircle,
     Briefcase,
     CheckCircle2,
+    Clock,
     Hammer,
     Layers,
     LoaderCircle,
@@ -38,6 +41,10 @@ export default function UnifiedAuth({
     initialTab = 'login',
     initialRole = 'customer',
 }: Props) {
+    const { flash } = usePage<SharedData>().props;
+    const displayStatus = status || flash?.status || flash?.success;
+    const displayError = flash?.error;
+
     const [activeTab, setActiveTab] = useState<'login' | 'register'>(
         initialTab === 'register' ? 'register' : 'login'
     );
@@ -310,10 +317,17 @@ export default function UnifiedAuth({
                             )}
                         </div>
 
-                        {status && (
-                            <div className="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs sm:text-sm font-medium text-emerald-800 flex items-center gap-2">
-                                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                                <span>{status}</span>
+                        {displayStatus && (
+                            <div className="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs sm:text-sm font-medium text-emerald-800 flex items-start gap-2.5">
+                                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 mt-0.5" />
+                                <span>{displayStatus}</span>
+                            </div>
+                        )}
+
+                        {displayError && (
+                            <div className="mb-5 rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs sm:text-sm font-medium text-rose-800 flex items-start gap-2.5">
+                                <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
+                                <span>{displayError}</span>
                             </div>
                         )}
 
@@ -567,6 +581,18 @@ export default function UnifiedAuth({
                                         />
                                     </div>
 
+                                    {selectedRole === 'staff' && (
+                                        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900 space-y-1">
+                                            <div className="font-bold flex items-center gap-1.5 text-amber-950">
+                                                <Clock className="h-4 w-4 text-amber-700" />
+                                                Administrator Approval Required
+                                            </div>
+                                            <p className="text-[11px] text-amber-800 leading-relaxed">
+                                                All new Production Staff registrations require review and approval by an Administrator. Once approved, you can log in to access the workshop queue.
+                                            </p>
+                                        </div>
+                                    )}
+
                                     <Button
                                         type="submit"
                                         disabled={registerForm.processing}
@@ -575,7 +601,9 @@ export default function UnifiedAuth({
                                         {registerForm.processing && (
                                             <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
                                         )}
-                                        Create {selectedRole === 'staff' ? 'Staff' : 'Customer'} Account
+                                        {selectedRole === 'staff'
+                                            ? 'Register Staff Account (Pending Approval)'
+                                            : 'Create Customer Account'}
                                     </Button>
                                 </form>
 

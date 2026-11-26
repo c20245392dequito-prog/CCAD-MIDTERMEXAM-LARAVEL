@@ -64,6 +64,29 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $user = Auth::user();
+
+        // Enforce Administrator approval check for Workshop Staff accounts
+        if ($user && $user->role === 'staff' && $user->approval_status === 'pending') {
+            Auth::guard('web')->logout();
+            $this->session()->invalidate();
+            $this->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'email' => 'Your staff account is currently pending Administrator approval. Please wait for an administrator to review and approve your account.',
+            ]);
+        }
+
+        if ($user && $user->role === 'staff' && $user->approval_status === 'rejected') {
+            Auth::guard('web')->logout();
+            $this->session()->invalidate();
+            $this->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'email' => 'Your staff account registration has been cancelled/declined by an administrator.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 
