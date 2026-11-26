@@ -138,7 +138,7 @@ class WoodcraftWorkflowTest extends TestCase
         $this->assertStringContainsString('reset-password', $response->headers->get('Location'));
     }
 
-    public function test_registration_supports_staff_with_workshop_passcode(): void
+    public function test_registration_supports_staff_account_creation(): void
     {
         $response = $this->post('/register', [
             'name' => 'New Staff Woodworker',
@@ -146,7 +146,6 @@ class WoodcraftWorkflowTest extends TestCase
             'password' => 'password',
             'password_confirmation' => 'password',
             'role' => 'staff',
-            'staff_key' => 'WOODCRAFT-STAFF-2026',
         ]);
 
         $this->assertAuthenticated();
@@ -154,21 +153,6 @@ class WoodcraftWorkflowTest extends TestCase
         $this->assertNotNull($user);
         $this->assertEquals('staff', $user->role);
         $response->assertRedirect(route('staff.dashboard'));
-    }
-
-    public function test_registration_rejects_staff_with_invalid_workshop_passcode(): void
-    {
-        $response = $this->post('/register', [
-            'name' => 'Fake Staff',
-            'email' => 'fakestaff@woodcraft.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-            'role' => 'staff',
-            'staff_key' => 'WRONG-KEY',
-        ]);
-
-        $this->assertGuest();
-        $response->assertSessionHasErrors('staff_key');
     }
 
     public function test_customer_can_submit_custom_order(): void

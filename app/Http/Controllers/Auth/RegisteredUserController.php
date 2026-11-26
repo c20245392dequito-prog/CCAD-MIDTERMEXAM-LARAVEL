@@ -22,7 +22,7 @@ class RegisteredUserController extends Controller
     public function create(Request $request): Response
     {
         $role = $request->query('role', 'customer');
-        // Admin registration is strictly prohibited
+        // Admin registration is strictly prohibited (must be assigned by existing admin or CLI)
         if (! in_array($role, ['customer', 'staff'], true)) {
             $role = 'customer';
         }
@@ -34,7 +34,7 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Handle an incoming registration request (Customers and Workshop Staff only).
+     * Handle an incoming registration request (Customers and Workshop Staff).
      *
      * @throws \Illuminate\Validation\ValidationException
      */
@@ -45,7 +45,6 @@ class RegisteredUserController extends Controller
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => 'nullable|string|in:customer,staff,admin',
-            'staff_key' => 'nullable|string',
         ]);
 
         $requestedRole = $request->input('role', 'customer');
@@ -57,23 +56,14 @@ class RegisteredUserController extends Controller
             ]);
         }
 
-        // Workshop Staff requires authorized passcode
-        if ($requestedRole === 'staff') {
-            $staffKey = env('STAFF_REGISTRATION_KEY', 'WOODCRAFT-STAFF-2026');
-            if (trim((string) $request->input('staff_key')) !== $staffKey) {
-                throw ValidationException::withMessages([
-                    'staff_key' => 'Invalid Production Staff Passcode. Please provide the authorized workshop passcode.',
-                ]);
-            }
-        } else {
-            $requestedRole = 'customer';
-        }
+        // Assign selected role (Staff or Customer) directly without passcode friction
+        $assignedRole = ($requestedRole === 'staff') ? 'staff' : 'customer';
 
         $user = User::create([
             'name' => $request->name,
             'email' => strtolower(trim($request->email)),
             'password' => Hash::make($request->password),
-            'role' => $requestedRole,
+            'role' => $assignedRole,
         ]);
 
         event(new Registered($user));
@@ -86,6 +76,6 @@ class RegisteredUserController extends Controller
         }
 
         return redirect()->intended(route('dashboard', absolute: false))
-            ->with('success', 'Welcome to WOODCRAFT! Your customer account has been created.');
+            ->with('success', 'Welcome to WOODCRAFT! Your account has been created.');
     }
 }

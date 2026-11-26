@@ -69,7 +69,6 @@ export default function UnifiedAuth({
         password: '',
         password_confirmation: '',
         role: selectedRole === 'admin' ? 'customer' : selectedRole,
-        staff_key: '',
     });
 
     // Synchronize registerForm role
@@ -522,34 +521,6 @@ export default function UnifiedAuth({
                                         />
                                         <InputError message={registerForm.errors.email} className="mt-1" />
                                     </div>
-
-                                    {/* SECURITY KEY FIELD FOR WORKSHOP STAFF */}
-                                    {selectedRole === 'staff' && (
-                                        <div className="rounded-xl border border-[#795C43]/40 bg-[#F4F0E8] p-3 space-y-2">
-                                            <Label
-                                                htmlFor="staff_key"
-                                                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#35291F]"
-                                            >
-                                                <Wrench className="h-3.5 w-3.5 text-[#795C43]" />
-                                                Workshop Staff Passcode
-                                            </Label>
-                                            <Input
-                                                id="staff_key"
-                                                type="password"
-                                                required
-                                                value={registerForm.data.staff_key}
-                                                onChange={(e) =>
-                                                    registerForm.setData('staff_key', e.target.value)
-                                                }
-                                                placeholder="Enter authorized workshop passcode"
-                                                className="border-[#D8C7AF] bg-white focus-visible:ring-[#795C43]"
-                                            />
-                                            <div className="text-[10px] text-[#795C43]">
-                                                Restricted to authorized workshop production personnel.
-                                            </div>
-                                            <InputError message={registerForm.errors.staff_key} className="mt-1" />
-                                        </div>
-                                    )}
 
                                     <div>
                                         <Label
