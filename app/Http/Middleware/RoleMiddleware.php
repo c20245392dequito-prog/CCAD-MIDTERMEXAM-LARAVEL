@@ -19,11 +19,7 @@ class RoleMiddleware
         $user = $request->user();
 
         if (! $user) {
-            if ($request->is('admin/*', 'staff/*', 'management/*')) {
-                return redirect()->guest(route('management.login'));
-            }
-
-            return redirect()->guest(route('customer.login'));
+            return redirect()->guest(route('login'));
         }
 
         if (! in_array($user->role, $roles, true)) {

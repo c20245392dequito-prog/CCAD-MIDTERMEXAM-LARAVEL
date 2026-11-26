@@ -21,7 +21,7 @@ class StoreCustomOrderRequest extends FormRequest
             'wood_type_id' => 'required|exists:wood_types,id',
             'finish_id' => 'required|exists:finishes,id',
             'custom_dimensions' => 'required|string|max:1000',
-            'customization_fee' => 'required|numeric|min:0',
+            'customization_fee' => 'nullable|numeric|min:0',
             'deposit_paid' => 'required|numeric|min:0',
             'manufacturing_status' => [
                 'sometimes',

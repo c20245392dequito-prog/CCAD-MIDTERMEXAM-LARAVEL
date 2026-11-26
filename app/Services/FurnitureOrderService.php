@@ -47,7 +47,14 @@ class FurnitureOrderService
             // Always enforce base cost from the database record
             $data['base_cost'] = $furniture->base_cost;
 
-            $data['customization_fee'] = $data['customization_fee'] ?? 0;
+            // Automatically compute customization fee from chosen materials and dimensions if not provided
+            if (!isset($data['customization_fee']) || $data['customization_fee'] === null || $data['customization_fee'] === '') {
+                $data['customization_fee'] = $this->computeCustomizationFee(
+                    $data['wood_type_id'] ?? null,
+                    $data['finish_id'] ?? null,
+                    $data['custom_dimensions'] ?? ''
+                );
+            }
 
             $data['total_price'] =
                 (float) $data['base_cost']
@@ -178,6 +185,50 @@ class FurnitureOrderService
 
             return $order->refresh();
         });
+    }
+
+    public function computeCustomizationFee(
+        mixed $wood,
+        mixed $finish,
+        string $dimensions
+    ): float {
+        $woodModel = is_numeric($wood) ? \App\Models\WoodType::find($wood) : $wood;
+        $finishModel = is_numeric($finish) ? \App\Models\Finish::find($finish) : $finish;
+
+        $woodName = $woodModel?->name ?? '';
+        $finishName = $finishModel?->color_name ?? '';
+
+        $woodFee = 0.0;
+        if (str_contains($woodName, 'Narra') || str_contains($woodName, 'Black Walnut')) {
+            $woodFee = 2200.0;
+        } elseif (str_contains($woodName, 'Mahogany') || str_contains($woodName, 'Teak')) {
+            $woodFee = 1500.0;
+        } elseif (str_contains($woodName, 'White Oak') || str_contains($woodName, 'Hard Maple')) {
+            $woodFee = 800.0;
+        }
+
+        $finishFee = 0.0;
+        if (str_contains($finishName, 'Espresso') || str_contains($finishName, 'Regal Mahogany') || str_contains($finishName, 'Charcoal')) {
+            $finishFee = 900.0;
+        } elseif (str_contains($finishName, 'Walnut') || str_contains($finishName, 'Honey') || str_contains($finishName, 'Driftwood')) {
+            $finishFee = 500.0;
+        }
+
+        $dimensionFee = 0.0;
+        if (preg_match('/(?:length|l)\s*[:=]?\s*(\d+)/i', $dimensions, $matches)) {
+            $length = (int) $matches[1];
+            if ($length > 210) {
+                $dimensionFee = 2500.0;
+            } elseif ($length > 160) {
+                $dimensionFee = 1200.0;
+            }
+        } elseif (str_contains(strtolower($dimensions), 'grand') || str_contains(strtolower($dimensions), 'oversized')) {
+            $dimensionFee = 2500.0;
+        } elseif (str_contains(strtolower($dimensions), 'extended')) {
+            $dimensionFee = 1200.0;
+        }
+
+        return $woodFee + $finishFee + $dimensionFee;
     }
 
     private function cleanDimensions(string $dimensions): string

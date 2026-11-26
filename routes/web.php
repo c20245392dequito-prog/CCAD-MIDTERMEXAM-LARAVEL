@@ -23,7 +23,7 @@ Route::get('/', function () {
         return redirect()->route('customer.dashboard');
     }
 
-    return redirect()->route('customer.login');
+    return redirect()->route('login');
 })->name('home');
 
 // Universal Dashboard Resolver

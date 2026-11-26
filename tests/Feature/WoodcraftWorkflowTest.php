@@ -55,9 +55,9 @@ class WoodcraftWorkflowTest extends TestCase
         ]);
     }
 
-    public function test_management_portal_authenticates_admin(): void
+    public function test_unified_login_authenticates_admin(): void
     {
-        $response = $this->post('/management/login', [
+        $response = $this->post('/login', [
             'email' => 'admin@woodcraft.com',
             'password' => 'password',
         ]);
@@ -66,9 +66,9 @@ class WoodcraftWorkflowTest extends TestCase
         $response->assertRedirect(route('admin.dashboard'));
     }
 
-    public function test_management_portal_authenticates_staff(): void
+    public function test_unified_login_authenticates_staff(): void
     {
-        $response = $this->post('/management/login', [
+        $response = $this->post('/login', [
             'email' => 'staff@woodcraft.com',
             'password' => 'password',
         ]);
@@ -77,25 +77,30 @@ class WoodcraftWorkflowTest extends TestCase
         $response->assertRedirect(route('staff.dashboard'));
     }
 
-    public function test_management_portal_rejects_customer(): void
+    public function test_unified_login_authenticates_customer(): void
     {
-        $response = $this->post('/management/login', [
-            'email' => 'customer@example.com',
-            'password' => 'password',
-        ]);
-
-        $this->assertGuest();
-        $response->assertRedirect(route('customer.login'));
-    }
-
-    public function test_customer_portal_authenticates_customer(): void
-    {
-        $response = $this->post('/customer/login', [
+        $response = $this->post('/login', [
             'email' => 'customer@example.com',
             'password' => 'password',
         ]);
 
         $this->assertAuthenticatedAs($this->customer);
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_unified_registration_registers_customer(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'New Customer',
+            'email' => 'newcustomer@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $user = User::where('email', 'newcustomer@example.com')->first();
+        $this->assertNotNull($user);
+        $this->assertEquals('customer', $user->role);
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 

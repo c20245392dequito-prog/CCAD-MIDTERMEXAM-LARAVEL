@@ -2,36 +2,31 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
-use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
-use App\Http\Controllers\Auth\ManagementAuthController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    // Customer Portal Authentication
-    Route::get('customer/login', [CustomerAuthController::class, 'showLogin'])
-        ->name('customer.login');
-    Route::post('customer/login', [CustomerAuthController::class, 'login']);
+    // Single Unified Authentication Page (Customer, Staff, and Admin)
+    Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
-    Route::get('customer/register', [CustomerAuthController::class, 'showRegister'])
-        ->name('customer.register');
-    Route::post('customer/register', [CustomerAuthController::class, 'register']);
+    Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('register', [RegisteredUserController::class, 'store']);
 
-    // Management Portal Authentication
-    Route::get('management/login', [ManagementAuthController::class, 'showLogin'])
-        ->name('management.login');
-    Route::post('management/login', [ManagementAuthController::class, 'login']);
+    // Legacy and convenience redirects to the unified authentication page
+    Route::get('customer/login', fn () => redirect()->route('login'))->name('customer.login');
+    Route::post('customer/login', [AuthenticatedSessionController::class, 'store']);
 
-    // Compatibility endpoints for Starter Kit & automated test suite
-    Route::get('login', [CustomerAuthController::class, 'showLogin'])->name('login');
-    Route::post('login', [CustomerAuthController::class, 'login']);
+    Route::get('customer/register', fn () => redirect()->route('register'))->name('customer.register');
+    Route::post('customer/register', [RegisteredUserController::class, 'store']);
 
-    Route::get('register', [CustomerAuthController::class, 'showRegister'])->name('register');
-    Route::post('register', [CustomerAuthController::class, 'register']);
+    Route::get('management/login', fn () => redirect()->route('login'))->name('management.login');
+    Route::post('management/login', [AuthenticatedSessionController::class, 'store']);
 
     // Password Reset
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])

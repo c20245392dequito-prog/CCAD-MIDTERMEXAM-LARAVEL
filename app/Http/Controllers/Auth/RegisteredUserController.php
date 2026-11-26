@@ -16,11 +16,13 @@ use Inertia\Response;
 class RegisteredUserController extends Controller
 {
     /**
-     * Show the registration page.
+     * Show the registration page (renders unified page with register tab active).
      */
     public function create(): Response
     {
-        return Inertia::render('auth/register');
+        return Inertia::render('auth/login', [
+            'initialTab' => 'register',
+        ]);
     }
 
     /**
@@ -36,16 +38,19 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        // Secure server-side assignment: customers only
         $user = User::create([
             'name' => $request->name,
-            'email' => $request->email,
+            'email' => strtolower(trim($request->email)),
             'password' => Hash::make($request->password),
+            'role' => 'customer',
         ]);
 
         event(new Registered($user));
 
         Auth::login($user);
 
-        return to_route('dashboard');
+        return redirect(route('dashboard', absolute: false))
+            ->with('success', 'Welcome to WOODCRAFT! Your account has been created.');
     }
 }
