@@ -22,7 +22,8 @@ class RegisteredUserController extends Controller
     public function create(Request $request): Response
     {
         $role = $request->query('role', 'customer');
-        if (! in_array($role, ['customer', 'staff', 'admin'], true)) {
+        // Admin registration is strictly prohibited
+        if (! in_array($role, ['customer', 'staff'], true)) {
             $role = 'customer';
         }
 
@@ -33,7 +34,7 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Handle an incoming registration request with role support.
+     * Handle an incoming registration request (Customers and Workshop Staff only).
      *
      * @throws \Illuminate\Validation\ValidationException
      */
@@ -44,25 +45,24 @@ class RegisteredUserController extends Controller
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => 'nullable|string|in:customer,staff,admin',
-            'admin_key' => 'nullable|string',
             'staff_key' => 'nullable|string',
         ]);
 
         $requestedRole = $request->input('role', 'customer');
 
-        // Verify security keys for elevated roles to prevent unauthorized privilege escalation
+        // Strictly prevent public creation of Administrator accounts
         if ($requestedRole === 'admin') {
-            $masterKey = env('ADMIN_REGISTRATION_KEY', 'WOODCRAFT-ADMIN-2026');
-            if (trim((string) $request->input('admin_key')) !== $masterKey) {
-                throw ValidationException::withMessages([
-                    'admin_key' => 'Invalid Master Admin Security Key. Please provide the authorized key (Demo: WOODCRAFT-ADMIN-2026).',
-                ]);
-            }
-        } elseif ($requestedRole === 'staff') {
+            throw ValidationException::withMessages([
+                'role' => 'Administrator accounts cannot be registered publicly. They must be provisioned via administrative governance.',
+            ]);
+        }
+
+        // Workshop Staff requires authorized passcode
+        if ($requestedRole === 'staff') {
             $staffKey = env('STAFF_REGISTRATION_KEY', 'WOODCRAFT-STAFF-2026');
             if (trim((string) $request->input('staff_key')) !== $staffKey) {
                 throw ValidationException::withMessages([
-                    'staff_key' => 'Invalid Production Staff Passcode. Please provide the workshop passcode (Demo: WOODCRAFT-STAFF-2026).',
+                    'staff_key' => 'Invalid Production Staff Passcode. Please provide the authorized workshop passcode (Demo: WOODCRAFT-STAFF-2026).',
                 ]);
             }
         } else {
@@ -79,11 +79,6 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         Auth::login($user);
-
-        if ($user->role === 'admin') {
-            return redirect()->intended(route('admin.dashboard', absolute: false))
-                ->with('success', 'Administrator account registered successfully!');
-        }
 
         if ($user->role === 'staff') {
             return redirect()->intended(route('staff.dashboard', absolute: false))

@@ -42,17 +42,19 @@ export default function UnifiedAuth({
     const [activeTab, setActiveTab] = useState<'login' | 'register'>(
         initialTab === 'register' ? 'register' : 'login'
     );
-    const [selectedRole, setSelectedRole] = useState<UserRole>(initialRole);
 
-    // Keep state synchronized if props change (e.g. from dedicated redirects)
-    useEffect(() => {
-        if (initialRole) {
-            setSelectedRole(initialRole);
+    // If initialRole was 'admin' and tab is 'register', default to 'customer' since admin cannot register
+    const [selectedRole, setSelectedRole] = useState<UserRole>(
+        initialTab === 'register' && initialRole === 'admin' ? 'customer' : initialRole
+    );
+
+    // When switching to the register tab, prevent selecting 'admin'
+    const handleTabChange = (tab: 'login' | 'register') => {
+        setActiveTab(tab);
+        if (tab === 'register' && selectedRole === 'admin') {
+            setSelectedRole('customer');
         }
-        if (initialTab) {
-            setActiveTab(initialTab);
-        }
-    }, [initialRole, initialTab]);
+    };
 
     // Login Form State
     const loginForm = useForm({
@@ -61,21 +63,25 @@ export default function UnifiedAuth({
         remember: false,
     });
 
-    // Registration Form State
+    // Registration Form State (Customer and Staff only)
     const registerForm = useForm({
         name: '',
         email: '',
         password: '',
         password_confirmation: '',
-        role: initialRole,
-        admin_key: '',
+        role: selectedRole === 'admin' ? 'customer' : selectedRole,
         staff_key: '',
     });
 
-    // Synchronize role in registerForm when selectedRole changes
+    // Synchronize registerForm role
     useEffect(() => {
-        registerForm.setData('role', selectedRole);
-    }, [selectedRole]);
+        if (selectedRole !== 'admin') {
+            registerForm.setData('role', selectedRole);
+        } else if (activeTab === 'register') {
+            setSelectedRole('customer');
+            registerForm.setData('role', 'customer');
+        }
+    }, [selectedRole, activeTab]);
 
     const submitLogin: FormEventHandler = (e) => {
         e.preventDefault();
@@ -102,12 +108,8 @@ export default function UnifiedAuth({
         });
     };
 
-    const fillKey = (key: string) => {
-        if (selectedRole === 'admin') {
-            registerForm.setData('admin_key', key);
-        } else if (selectedRole === 'staff') {
-            registerForm.setData('staff_key', key);
-        }
+    const fillStaffKey = (key: string) => {
+        registerForm.setData('staff_key', key);
     };
 
     return (
@@ -221,7 +223,7 @@ export default function UnifiedAuth({
                         <div className="flex rounded-xl bg-[#F4F0E8] p-1 border border-[#D8C7AF]/50 mb-5">
                             <button
                                 type="button"
-                                onClick={() => setActiveTab('login')}
+                                onClick={() => handleTabChange('login')}
                                 className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-xs sm:text-sm font-semibold transition ${
                                     activeTab === 'login'
                                         ? 'bg-[#35291F] text-white shadow-sm'
@@ -233,7 +235,7 @@ export default function UnifiedAuth({
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setActiveTab('register')}
+                                onClick={() => handleTabChange('register')}
                                 className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-xs sm:text-sm font-semibold transition ${
                                     activeTab === 'register'
                                         ? 'bg-[#35291F] text-white shadow-sm'
@@ -245,52 +247,84 @@ export default function UnifiedAuth({
                             </button>
                         </div>
 
-                        {/* Dedicated Role Switcher Pills */}
+                        {/* Role Switcher Pills */}
                         <div className="mb-6">
                             <div className="flex items-center justify-between mb-1.5 text-[11px] font-semibold text-[#795C43]">
-                                <span>Select Account Role:</span>
+                                <span>{activeTab === 'login' ? 'Sign In as:' : 'Register as:'}</span>
                                 <span className="capitalize text-[#35291F] font-bold">
                                     {selectedRole} Portal
                                 </span>
                             </div>
-                            <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F4F0E8] p-1 border border-[#D8C7AF]/50 text-xs">
-                                <button
-                                    type="button"
-                                    onClick={() => setSelectedRole('customer')}
-                                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
-                                        selectedRole === 'customer'
-                                            ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
-                                            : 'text-[#795C43] hover:text-[#35291F]'
-                                    }`}
-                                >
-                                    <User className="h-3.5 w-3.5" />
-                                    Customer
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setSelectedRole('staff')}
-                                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
-                                        selectedRole === 'staff'
-                                            ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
-                                            : 'text-[#795C43] hover:text-[#35291F]'
-                                    }`}
-                                >
-                                    <Wrench className="h-3.5 w-3.5" />
-                                    Staff
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setSelectedRole('admin')}
-                                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
-                                        selectedRole === 'admin'
-                                            ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
-                                            : 'text-[#795C43] hover:text-[#35291F]'
-                                    }`}
-                                >
-                                    <Shield className="h-3.5 w-3.5" />
-                                    Admin
-                                </button>
-                            </div>
+
+                            {activeTab === 'login' ? (
+                                /* In Sign In: Show Customer, Staff, Admin */
+                                <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F4F0E8] p-1 border border-[#D8C7AF]/50 text-xs">
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedRole('customer')}
+                                        className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
+                                            selectedRole === 'customer'
+                                                ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
+                                                : 'text-[#795C43] hover:text-[#35291F]'
+                                        }`}
+                                    >
+                                        <User className="h-3.5 w-3.5" />
+                                        Customer
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedRole('staff')}
+                                        className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
+                                            selectedRole === 'staff'
+                                                ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
+                                                : 'text-[#795C43] hover:text-[#35291F]'
+                                        }`}
+                                    >
+                                        <Wrench className="h-3.5 w-3.5" />
+                                        Staff
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedRole('admin')}
+                                        className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
+                                            selectedRole === 'admin'
+                                                ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
+                                                : 'text-[#795C43] hover:text-[#35291F]'
+                                        }`}
+                                    >
+                                        <Shield className="h-3.5 w-3.5" />
+                                        Admin
+                                    </button>
+                                </div>
+                            ) : (
+                                /* In Create Account: Show Customer & Staff ONLY (Admin Registration is removed) */
+                                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F4F0E8] p-1 border border-[#D8C7AF]/50 text-xs">
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedRole('customer')}
+                                        className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
+                                            selectedRole === 'customer'
+                                                ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
+                                                : 'text-[#795C43] hover:text-[#35291F]'
+                                        }`}
+                                    >
+                                        <User className="h-3.5 w-3.5" />
+                                        Customer Account
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedRole('staff')}
+                                        className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
+                                            selectedRole === 'staff'
+                                                ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
+                                                : 'text-[#795C43] hover:text-[#35291F]'
+                                        }`}
+                                    >
+                                        <Wrench className="h-3.5 w-3.5" />
+                                        Workshop Staff
+                                    </button>
+                                </div>
+                            )}
                         </div>
 
                         {status && (
@@ -345,10 +379,10 @@ export default function UnifiedAuth({
                                             onChange={(e) => loginForm.setData('email', e.target.value)}
                                             placeholder={
                                                 selectedRole === 'admin'
-                                                    ? 'c20245392.dequito@csav.edu.ph'
+                                                    ? 'c20245392.dequito@gmail.com'
                                                     : selectedRole === 'staff'
                                                       ? 'staff@woodcraft.com'
-                                                      : 'customer@example.com'
+                                                      : 'client@woodcraft.com'
                                             }
                                             className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
                                         />
@@ -365,7 +399,9 @@ export default function UnifiedAuth({
                                             </Label>
                                             {canResetPassword && (
                                                 <Link
-                                                    href={route('password.request')}
+                                                    href={route('password.request', {
+                                                        email: loginForm.data.email || (selectedRole === 'admin' ? 'c20245392.dequito@gmail.com' : ''),
+                                                    })}
                                                     className="text-xs font-medium text-[#795C43] hover:text-[#35291F] hover:underline"
                                                 >
                                                     Forgot password?
@@ -436,51 +472,68 @@ export default function UnifiedAuth({
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => fillLoginDemo('c20245392.dequito@csav.edu.ph', 'admin')}
+                                            onClick={() => fillLoginDemo('c20245392.dequito@gmail.com', 'admin')}
                                             className="rounded-lg border border-[#D8C7AF] bg-white px-2 py-1.5 text-[11px] font-semibold text-[#35291F] hover:bg-[#35291F] hover:text-white transition"
+                                            title="Admin Account: c20245392.dequito@gmail.com"
                                         >
                                             Admin
                                         </button>
                                     </div>
                                 </div>
 
-                                <div className="border-t border-[#D8C7AF]/40 pt-4 text-center text-xs text-[#795C43]">
-                                    Don't have a {selectedRole} account?{' '}
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveTab('register')}
-                                        className="font-semibold text-[#35291F] underline hover:text-[#795C43]"
-                                    >
-                                        Register as {selectedRole.toUpperCase()} &rarr;
-                                    </button>
-                                </div>
+                                {/* Footer link logic: NO registration for Admin */}
+                                {selectedRole === 'admin' ? (
+                                    <div className="rounded-xl bg-[#F4F0E8] border border-[#D8C7AF]/70 p-3 text-center text-xs text-[#795C43]">
+                                        <div className="font-semibold text-[#35291F] mb-1 flex items-center justify-center gap-1.5">
+                                            <Shield className="h-3.5 w-3.5 text-[#795C43]" />
+                                            Administrator Access Governance
+                                        </div>
+                                        <span>Administrator accounts are provisioned via administrative governance. Forgot your credentials? Use{' '}</span>
+                                        <Link
+                                            href={route('password.request', { email: 'c20245392.dequito@gmail.com' })}
+                                            className="font-bold text-[#35291F] underline hover:text-[#795C43]"
+                                        >
+                                            Forgot Password
+                                        </Link>
+                                        <span> to set your new password.</span>
+                                    </div>
+                                ) : (
+                                    <div className="border-t border-[#D8C7AF]/40 pt-4 text-center text-xs text-[#795C43]">
+                                        Don't have a {selectedRole} account?{' '}
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab('register');
+                                            }}
+                                            className="font-semibold text-[#35291F] underline hover:text-[#795C43]"
+                                        >
+                                            Register as {selectedRole.toUpperCase()} &rarr;
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         )}
 
                         {/* ============================================================== */}
-                        {/* TAB 2: ROLE-SPECIFIC REGISTRATION                              */}
+                        {/* TAB 2: ROLE-SPECIFIC REGISTRATION (CUSTOMER & STAFF ONLY)       */}
                         {/* ============================================================== */}
                         {activeTab === 'register' && (
                             <div className="space-y-5">
                                 <div>
                                     <div className="flex items-center gap-2">
                                         <span className="rounded-full bg-[#D8C7AF]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#795C43]">
-                                            {selectedRole} Registration
+                                            {selectedRole === 'staff' ? 'Workshop Staff' : 'Customer'} Registration
                                         </span>
                                     </div>
                                     <h1 className="mt-2 font-serif text-2xl sm:text-3xl font-bold text-[#35291F]">
-                                        {selectedRole === 'admin'
-                                            ? 'Register Administrator'
-                                            : selectedRole === 'staff'
-                                              ? 'Register Production Staff'
-                                              : 'Create Customer Account'}
+                                        {selectedRole === 'staff'
+                                            ? 'Register Production Staff'
+                                            : 'Create Customer Account'}
                                     </h1>
                                     <p className="mt-1 text-xs text-[#795C43]">
-                                        {selectedRole === 'admin'
-                                            ? 'Executive registration requiring master administrative security verification.'
-                                            : selectedRole === 'staff'
-                                              ? 'Workshop staff registration requiring authorized manufacturing team passcode.'
-                                              : 'Join WOODCRAFT to configure custom furniture and monitor production progress.'}
+                                        {selectedRole === 'staff'
+                                            ? 'Workshop staff registration requiring authorized manufacturing team passcode.'
+                                            : 'Join WOODCRAFT to configure custom furniture and monitor production progress.'}
                                     </p>
                                 </div>
 
@@ -503,11 +556,9 @@ export default function UnifiedAuth({
                                             value={registerForm.data.name}
                                             onChange={(e) => registerForm.setData('name', e.target.value)}
                                             placeholder={
-                                                selectedRole === 'admin'
-                                                    ? 'Administrator Dequito'
-                                                    : selectedRole === 'staff'
-                                                      ? 'Staff Woodworker'
-                                                      : 'Maria Santos'
+                                                selectedRole === 'staff'
+                                                    ? 'Staff Woodworker'
+                                                    : 'Maria Santos'
                                             }
                                             className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
                                         />
@@ -529,57 +580,16 @@ export default function UnifiedAuth({
                                             value={registerForm.data.email}
                                             onChange={(e) => registerForm.setData('email', e.target.value)}
                                             placeholder={
-                                                selectedRole === 'admin'
-                                                    ? 'admin@woodcraft.com'
-                                                    : selectedRole === 'staff'
-                                                      ? 'staff.new@woodcraft.com'
-                                                      : 'maria@example.com'
+                                                selectedRole === 'staff'
+                                                    ? 'staff.new@woodcraft.com'
+                                                    : 'maria@example.com'
                                             }
                                             className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
                                         />
                                         <InputError message={registerForm.errors.email} className="mt-1" />
                                     </div>
 
-                                    {/* SECURITY KEY FIELDS FOR ELEVATED ROLES */}
-                                    {selectedRole === 'admin' && (
-                                        <div className="rounded-xl border border-[#795C43]/40 bg-[#F4F0E8] p-3 space-y-2">
-                                            <div className="flex items-center justify-between">
-                                                <Label
-                                                    htmlFor="admin_key"
-                                                    className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#35291F]"
-                                                >
-                                                    <Lock className="h-3.5 w-3.5 text-[#795C43]" />
-                                                    Master Admin Security Key
-                                                </Label>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => fillKey('WOODCRAFT-ADMIN-2026')}
-                                                    className="text-[10px] font-bold text-[#795C43] hover:underline"
-                                                >
-                                                    Fill Demo Key
-                                                </button>
-                                            </div>
-                                            <Input
-                                                id="admin_key"
-                                                type="password"
-                                                required
-                                                value={registerForm.data.admin_key}
-                                                onChange={(e) =>
-                                                    registerForm.setData('admin_key', e.target.value)
-                                                }
-                                                placeholder="Enter Master Security Key"
-                                                className="border-[#D8C7AF] bg-white focus-visible:ring-[#795C43]"
-                                            />
-                                            <div className="flex items-center justify-between text-[10px] text-[#795C43]">
-                                                <span>Restricted to executive personnel</span>
-                                                <span className="font-mono bg-[#D8C7AF]/40 px-1.5 py-0.5 rounded">
-                                                    Demo: WOODCRAFT-ADMIN-2026
-                                                </span>
-                                            </div>
-                                            <InputError message={registerForm.errors.admin_key} className="mt-1" />
-                                        </div>
-                                    )}
-
+                                    {/* SECURITY KEY FIELD FOR WORKSHOP STAFF */}
                                     {selectedRole === 'staff' && (
                                         <div className="rounded-xl border border-[#795C43]/40 bg-[#F4F0E8] p-3 space-y-2">
                                             <div className="flex items-center justify-between">
@@ -592,7 +602,7 @@ export default function UnifiedAuth({
                                                 </Label>
                                                 <button
                                                     type="button"
-                                                    onClick={() => fillKey('WOODCRAFT-STAFF-2026')}
+                                                    onClick={() => fillStaffKey('WOODCRAFT-STAFF-2026')}
                                                     className="text-[10px] font-bold text-[#795C43] hover:underline"
                                                 >
                                                     Fill Demo Passcode
@@ -672,18 +682,18 @@ export default function UnifiedAuth({
                                         {registerForm.processing && (
                                             <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
                                         )}
-                                        Register as {selectedRole.toUpperCase()}
+                                        Create {selectedRole === 'staff' ? 'Staff' : 'Customer'} Account
                                     </Button>
                                 </form>
 
                                 <div className="border-t border-[#D8C7AF]/40 pt-4 text-center text-xs text-[#795C43]">
-                                    Already have a {selectedRole} account?{' '}
+                                    Already have an account?{' '}
                                     <button
                                         type="button"
                                         onClick={() => setActiveTab('login')}
                                         className="font-semibold text-[#35291F] underline hover:text-[#795C43]"
                                     >
-                                        Sign In as {selectedRole.toUpperCase()}
+                                        Sign In
                                     </button>
                                 </div>
                             </div>

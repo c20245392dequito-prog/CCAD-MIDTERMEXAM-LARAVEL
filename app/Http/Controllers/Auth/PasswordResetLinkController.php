@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,6 +20,7 @@ class PasswordResetLinkController extends Controller
     {
         return Inertia::render('auth/forgot-password', [
             'status' => $request->session()->get('status'),
+            'prefillEmail' => $request->query('email', ''),
         ]);
     }
 
@@ -32,10 +35,25 @@ class PasswordResetLinkController extends Controller
             'email' => 'required|email',
         ]);
 
-        Password::sendResetLink(
-            $request->only('email')
-        );
+        $email = strtolower(trim($request->email));
+        $user = User::where('email', $email)->first();
 
-        return back()->with('status', __('A reset link will be sent if the account exists.'));
+        if (! $user) {
+            throw ValidationException::withMessages([
+                'email' => ['We could not find an account associated with that email address.'],
+            ]);
+        }
+
+        // Generate token once so the token in the notification matches the database record
+        $token = Password::broker()->createToken($user);
+
+        // Send reset notification
+        $user->sendPasswordResetNotification($token);
+
+        // Seamlessly take the user directly to the new password creation screen
+        return redirect()->route('password.reset', [
+            'token' => $token,
+            'email' => $user->email,
+        ])->with('status', 'Account verified! Please specify your new password below.');
     }
 }

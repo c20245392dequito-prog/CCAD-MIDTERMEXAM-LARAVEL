@@ -34,8 +34,9 @@ Route::middleware('guest')->group(function () {
     Route::get('admin/login', fn () => redirect()->route('login', ['role' => 'admin', 'tab' => 'login']))->name('admin.login');
     Route::post('admin/login', [AuthenticatedSessionController::class, 'store']);
 
-    Route::get('admin/register', fn () => redirect()->route('register', ['role' => 'admin', 'tab' => 'register']))->name('admin.register');
-    Route::post('admin/register', [RegisteredUserController::class, 'store']);
+    // Admin registration is closed (admins are provisioned via administrative governance)
+    Route::get('admin/register', fn () => redirect()->route('login', ['role' => 'admin', 'tab' => 'login']))->name('admin.register');
+    Route::post('admin/register', fn () => redirect()->route('login', ['role' => 'admin', 'tab' => 'login']));
 
     Route::get('management/login', fn () => redirect()->route('login', ['role' => 'admin', 'tab' => 'login']))->name('management.login');
     Route::post('management/login', [AuthenticatedSessionController::class, 'store']);
