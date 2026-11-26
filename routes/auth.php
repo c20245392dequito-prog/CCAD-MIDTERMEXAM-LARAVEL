@@ -11,22 +11,37 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    // Single Unified Authentication Page (Customer, Staff, and Admin)
+    // Primary Unified Authentication Endpoints
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
     Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
     Route::post('register', [RegisteredUserController::class, 'store']);
 
-    // Legacy and convenience redirects to the unified authentication page
-    Route::get('customer/login', fn () => redirect()->route('login'))->name('customer.login');
+    // Dedicated Role Login Endpoints (Passes Role Context)
+    Route::get('customer/login', fn () => redirect()->route('login', ['role' => 'customer', 'tab' => 'login']))->name('customer.login');
     Route::post('customer/login', [AuthenticatedSessionController::class, 'store']);
 
-    Route::get('customer/register', fn () => redirect()->route('register'))->name('customer.register');
+    Route::get('customer/register', fn () => redirect()->route('register', ['role' => 'customer', 'tab' => 'register']))->name('customer.register');
     Route::post('customer/register', [RegisteredUserController::class, 'store']);
 
-    Route::get('management/login', fn () => redirect()->route('login'))->name('management.login');
+    Route::get('staff/login', fn () => redirect()->route('login', ['role' => 'staff', 'tab' => 'login']))->name('staff.login');
+    Route::post('staff/login', [AuthenticatedSessionController::class, 'store']);
+
+    Route::get('staff/register', fn () => redirect()->route('register', ['role' => 'staff', 'tab' => 'register']))->name('staff.register');
+    Route::post('staff/register', [RegisteredUserController::class, 'store']);
+
+    Route::get('admin/login', fn () => redirect()->route('login', ['role' => 'admin', 'tab' => 'login']))->name('admin.login');
+    Route::post('admin/login', [AuthenticatedSessionController::class, 'store']);
+
+    Route::get('admin/register', fn () => redirect()->route('register', ['role' => 'admin', 'tab' => 'register']))->name('admin.register');
+    Route::post('admin/register', [RegisteredUserController::class, 'store']);
+
+    Route::get('management/login', fn () => redirect()->route('login', ['role' => 'admin', 'tab' => 'login']))->name('management.login');
     Route::post('management/login', [AuthenticatedSessionController::class, 'store']);
+
+    Route::get('management/register', fn () => redirect()->route('register', ['role' => 'admin', 'tab' => 'register']))->name('management.register');
+    Route::post('management/register', [RegisteredUserController::class, 'store']);
 
     // Password Reset
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])

@@ -21,6 +21,7 @@ class AuthenticatedSessionController extends Controller
             'status' => $request->session()->get('status'),
             'canResetPassword' => true,
             'initialTab' => $request->query('tab', 'login'),
+            'initialRole' => $request->query('role', 'customer'),
         ]);
     }
 
@@ -50,13 +51,21 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy an authenticated session.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): RedirectResponse|Response
     {
+        $recaller = Auth::getRecallerName();
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        // For Inertia SPA requests, issue a full location navigation to flush client-side history state
+        if ($request->header('X-Inertia')) {
+            return Inertia::location(route('login'));
+        }
+
+        return redirect('/')
+            ->withCookie(cookie()->forget($recaller));
     }
 }

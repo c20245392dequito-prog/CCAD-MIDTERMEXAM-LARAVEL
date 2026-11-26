@@ -104,6 +104,72 @@ class WoodcraftWorkflowTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 
+    public function test_registration_supports_admin_with_security_key(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'New Administrator',
+            'email' => 'newadmin@woodcraft.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'admin',
+            'admin_key' => 'WOODCRAFT-ADMIN-2026',
+        ]);
+
+        $this->assertAuthenticated();
+        $user = User::where('email', 'newadmin@woodcraft.com')->first();
+        $this->assertNotNull($user);
+        $this->assertEquals('admin', $user->role);
+        $response->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_registration_rejects_admin_with_invalid_security_key(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'Fake Administrator',
+            'email' => 'fakeadmin@woodcraft.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'admin',
+            'admin_key' => 'WRONG-KEY',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors('admin_key');
+    }
+
+    public function test_registration_supports_staff_with_workshop_passcode(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'New Staff Woodworker',
+            'email' => 'newstaff@woodcraft.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'staff',
+            'staff_key' => 'WOODCRAFT-STAFF-2026',
+        ]);
+
+        $this->assertAuthenticated();
+        $user = User::where('email', 'newstaff@woodcraft.com')->first();
+        $this->assertNotNull($user);
+        $this->assertEquals('staff', $user->role);
+        $response->assertRedirect(route('staff.dashboard'));
+    }
+
+    public function test_registration_rejects_staff_with_invalid_workshop_passcode(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'Fake Staff',
+            'email' => 'fakestaff@woodcraft.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'staff',
+            'staff_key' => 'WRONG-KEY',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors('staff_key');
+    }
+
     public function test_customer_can_submit_custom_order(): void
     {
         $this->actingAs($this->customer);

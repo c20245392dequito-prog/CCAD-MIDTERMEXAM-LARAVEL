@@ -5,35 +5,54 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
+    Briefcase,
     CheckCircle2,
     Hammer,
     KeyRound,
     Layers,
     LoaderCircle,
+    Lock,
     LogIn,
     Ruler,
     Shield,
     ShoppingBag,
     Sparkles,
+    User,
     UserCheck,
     UserPlus,
+    Wrench,
 } from 'lucide-react';
-import { FormEventHandler, useState } from 'react';
+import { FormEventHandler, useEffect, useState } from 'react';
+
+type UserRole = 'customer' | 'staff' | 'admin';
 
 interface Props {
     status?: string;
     canResetPassword?: boolean;
     initialTab?: 'login' | 'register';
+    initialRole?: UserRole;
 }
 
 export default function UnifiedAuth({
     status,
     canResetPassword = true,
     initialTab = 'login',
+    initialRole = 'customer',
 }: Props) {
     const [activeTab, setActiveTab] = useState<'login' | 'register'>(
         initialTab === 'register' ? 'register' : 'login'
     );
+    const [selectedRole, setSelectedRole] = useState<UserRole>(initialRole);
+
+    // Keep state synchronized if props change (e.g. from dedicated redirects)
+    useEffect(() => {
+        if (initialRole) {
+            setSelectedRole(initialRole);
+        }
+        if (initialTab) {
+            setActiveTab(initialTab);
+        }
+    }, [initialRole, initialTab]);
 
     // Login Form State
     const loginForm = useForm({
@@ -48,7 +67,15 @@ export default function UnifiedAuth({
         email: '',
         password: '',
         password_confirmation: '',
+        role: initialRole,
+        admin_key: '',
+        staff_key: '',
     });
+
+    // Synchronize role in registerForm when selectedRole changes
+    useEffect(() => {
+        registerForm.setData('role', selectedRole);
+    }, [selectedRole]);
 
     const submitLogin: FormEventHandler = (e) => {
         e.preventDefault();
@@ -65,8 +92,9 @@ export default function UnifiedAuth({
     };
 
     // Quick demo autofill helper for evaluators
-    const fillDemo = (email: string) => {
+    const fillLoginDemo = (email: string, role: UserRole) => {
         setActiveTab('login');
+        setSelectedRole(role);
         loginForm.setData({
             email,
             password: 'password',
@@ -74,13 +102,21 @@ export default function UnifiedAuth({
         });
     };
 
+    const fillKey = (key: string) => {
+        if (selectedRole === 'admin') {
+            registerForm.setData('admin_key', key);
+        } else if (selectedRole === 'staff') {
+            registerForm.setData('staff_key', key);
+        }
+    };
+
     return (
         <div className="flex min-h-screen bg-[#F4F0E8] font-sans text-[#35291F]">
             <Head
                 title={
                     activeTab === 'login'
-                        ? 'Sign In — WOODCRAFT'
-                        : 'Create Customer Account — WOODCRAFT'
+                        ? `${selectedRole.toUpperCase()} Sign In — WOODCRAFT`
+                        : `Register ${selectedRole.toUpperCase()} Account — WOODCRAFT`
                 }
             />
 
@@ -100,7 +136,7 @@ export default function UnifiedAuth({
                                 WOODCRAFT
                             </span>
                             <span className="ml-2 rounded bg-[#71806A]/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#D8C7AF]">
-                                Production 2.0
+                                Production Platform
                             </span>
                         </div>
                     </div>
@@ -112,30 +148,30 @@ export default function UnifiedAuth({
                 {/* Value Propositions & Capabilities */}
                 <div className="relative z-10 space-y-6 my-auto max-w-lg">
                     <blockquote className="font-serif text-3xl font-medium leading-relaxed text-[#F4F0E8]">
-                        "Craftsmanship tailored to your lifestyle. Personalize every dimension, finish tone, and timber species."
+                        "Connecting bespoke furniture clients with master artisans and manufacturing operations."
                     </blockquote>
 
                     <div className="grid grid-cols-1 gap-4 pt-4 border-t border-[#795C43]/40">
                         <div className="flex items-start gap-3">
                             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#795C43]/40 text-[#D8C7AF]">
-                                <Ruler className="h-4 w-4" />
+                                <User className="h-4 w-4" />
                             </div>
                             <div>
-                                <h4 className="text-sm font-semibold text-[#D8C7AF]">Bespoke Sizing & Options</h4>
+                                <h4 className="text-sm font-semibold text-[#D8C7AF]">Customer Portal</h4>
                                 <p className="text-xs text-[#D8C7AF]/70">
-                                    Clean dimension sanitization, automated pricing calculations, and premium wood tones.
+                                    Interactive furniture builder, automated fee calculations, and live step-by-step progress tracking.
                                 </p>
                             </div>
                         </div>
 
                         <div className="flex items-start gap-3">
                             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#795C43]/40 text-[#D8C7AF]">
-                                <Layers className="h-4 w-4" />
+                                <Wrench className="h-4 w-4" />
                             </div>
                             <div>
-                                <h4 className="text-sm font-semibold text-[#D8C7AF]">Manufacturing Tracker</h4>
+                                <h4 className="text-sm font-semibold text-[#D8C7AF]">Production Staff Hub</h4>
                                 <p className="text-xs text-[#D8C7AF]/70">
-                                    Live step-by-step progress tracking: Pending &rarr; In Production (40% deposit) &rarr; Completed.
+                                    Direct access to woodworking specifications, cutting dimensions, and workshop stage management.
                                 </p>
                             </div>
                         </div>
@@ -145,9 +181,9 @@ export default function UnifiedAuth({
                                 <Shield className="h-4 w-4" />
                             </div>
                             <div>
-                                <h4 className="text-sm font-semibold text-[#D8C7AF]">Unified Portal for All Roles</h4>
+                                <h4 className="text-sm font-semibold text-[#D8C7AF]">Administrator Control</h4>
                                 <p className="text-xs text-[#D8C7AF]/70">
-                                    Customers, Production Staff, and Administrators log in together with automatic workspace redirection.
+                                    Executive catalog management, timber pricing, deposit verification, and order auditing.
                                 </p>
                             </div>
                         </div>
@@ -157,7 +193,7 @@ export default function UnifiedAuth({
                 {/* Footer Attribution */}
                 <div className="relative z-10 text-xs text-[#D8C7AF]/60 flex items-center justify-between border-t border-[#795C43]/30 pt-4">
                     <span>&copy; {new Date().getFullYear()} WOODCRAFT Manufacturing</span>
-                    <span>BSIS Final System Document</span>
+                    <span>Role-Based Authentication Engine</span>
                 </div>
             </div>
 
@@ -174,15 +210,15 @@ export default function UnifiedAuth({
                                 WOODCRAFT
                             </span>
                             <p className="text-[10px] uppercase tracking-wider text-[#795C43]">
-                                Bespoke Furniture & Manufacturing
+                                Custom Furniture & Manufacturing
                             </p>
                         </div>
                     </div>
 
-                    {/* Main Single-Page Auth Container */}
+                    {/* Main Auth Container Card */}
                     <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 sm:p-8 shadow-sm">
-                        {/* Tab Switcher Segmented Control */}
-                        <div className="flex rounded-xl bg-[#F4F0E8] p-1 border border-[#D8C7AF]/50 mb-6">
+                        {/* Tab Switcher: Sign In vs Create Account */}
+                        <div className="flex rounded-xl bg-[#F4F0E8] p-1 border border-[#D8C7AF]/50 mb-5">
                             <button
                                 type="button"
                                 onClick={() => setActiveTab('login')}
@@ -209,6 +245,54 @@ export default function UnifiedAuth({
                             </button>
                         </div>
 
+                        {/* Dedicated Role Switcher Pills */}
+                        <div className="mb-6">
+                            <div className="flex items-center justify-between mb-1.5 text-[11px] font-semibold text-[#795C43]">
+                                <span>Select Account Role:</span>
+                                <span className="capitalize text-[#35291F] font-bold">
+                                    {selectedRole} Portal
+                                </span>
+                            </div>
+                            <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F4F0E8] p-1 border border-[#D8C7AF]/50 text-xs">
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedRole('customer')}
+                                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
+                                        selectedRole === 'customer'
+                                            ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
+                                            : 'text-[#795C43] hover:text-[#35291F]'
+                                    }`}
+                                >
+                                    <User className="h-3.5 w-3.5" />
+                                    Customer
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedRole('staff')}
+                                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
+                                        selectedRole === 'staff'
+                                            ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
+                                            : 'text-[#795C43] hover:text-[#35291F]'
+                                    }`}
+                                >
+                                    <Wrench className="h-3.5 w-3.5" />
+                                    Staff
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedRole('admin')}
+                                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition ${
+                                        selectedRole === 'admin'
+                                            ? 'bg-white text-[#35291F] shadow-sm border border-[#D8C7AF]'
+                                            : 'text-[#795C43] hover:text-[#35291F]'
+                                    }`}
+                                >
+                                    <Shield className="h-3.5 w-3.5" />
+                                    Admin
+                                </button>
+                            </div>
+                        </div>
+
                         {status && (
                             <div className="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs sm:text-sm font-medium text-emerald-800 flex items-center gap-2">
                                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -217,24 +301,29 @@ export default function UnifiedAuth({
                         )}
 
                         {/* ============================================================== */}
-                        {/* TAB 1: UNIFIED SIGN IN (CUSTOMER, STAFF, ADMIN)               */}
+                        {/* TAB 1: SIGN IN                                                 */}
                         {/* ============================================================== */}
                         {activeTab === 'login' && (
                             <div className="space-y-5">
                                 <div>
                                     <div className="flex items-center gap-2">
                                         <span className="rounded-full bg-[#D8C7AF]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#795C43]">
-                                            Unified Login
-                                        </span>
-                                        <span className="text-[10px] text-[#795C43]">
-                                            Single portal for all accounts
+                                            {selectedRole} Portal Sign In
                                         </span>
                                     </div>
                                     <h1 className="mt-2 font-serif text-2xl sm:text-3xl font-bold text-[#35291F]">
-                                        Sign In
+                                        {selectedRole === 'admin'
+                                            ? 'Administrator Sign In'
+                                            : selectedRole === 'staff'
+                                              ? 'Production Staff Sign In'
+                                              : 'Customer Sign In'}
                                     </h1>
                                     <p className="mt-1 text-xs text-[#795C43]">
-                                        Enter your credentials to access your Customer, Production Staff, or Administrator workspace.
+                                        {selectedRole === 'admin'
+                                            ? 'Executive access to furniture models, wood catalog, orders, and system governance.'
+                                            : selectedRole === 'staff'
+                                              ? 'Access the manufacturing queue, cutting schedules, and production stages.'
+                                              : 'Sign in to customize furniture, check quotes, and track manufacturing milestones.'}
                                     </p>
                                 </div>
 
@@ -254,7 +343,13 @@ export default function UnifiedAuth({
                                             autoComplete="email"
                                             value={loginForm.data.email}
                                             onChange={(e) => loginForm.setData('email', e.target.value)}
-                                            placeholder="youremail@example.com"
+                                            placeholder={
+                                                selectedRole === 'admin'
+                                                    ? 'c20245392.dequito@csav.edu.ph'
+                                                    : selectedRole === 'staff'
+                                                      ? 'staff@woodcraft.com'
+                                                      : 'customer@example.com'
+                                            }
                                             className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
                                         />
                                         <InputError message={loginForm.errors.email} className="mt-1" />
@@ -307,12 +402,12 @@ export default function UnifiedAuth({
                                     <Button
                                         type="submit"
                                         disabled={loginForm.processing}
-                                        className="w-full bg-[#795C43] hover:bg-[#35291F] text-white py-2.5 text-sm font-semibold transition"
+                                        className="w-full bg-[#795C43] hover:bg-[#35291F] text-white py-2.5 text-sm font-semibold transition shadow-sm"
                                     >
                                         {loginForm.processing && (
                                             <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
                                         )}
-                                        Sign In to WOODCRAFT
+                                        Sign In as {selectedRole.toUpperCase()}
                                     </Button>
                                 </form>
 
@@ -321,67 +416,77 @@ export default function UnifiedAuth({
                                     <div className="flex items-center justify-between text-[#795C43] mb-2 font-semibold">
                                         <span className="flex items-center gap-1.5">
                                             <KeyRound className="h-3.5 w-3.5" />
-                                            Quick Test Logins (Click to fill):
+                                            Quick Demo Fill (Click):
                                         </span>
                                     </div>
                                     <div className="grid grid-cols-3 gap-1.5 text-center">
                                         <button
                                             type="button"
-                                            onClick={() => fillDemo('c20245392.dequito@csav.edu.ph')}
+                                            onClick={() => fillLoginDemo('client@woodcraft.com', 'customer')}
                                             className="rounded-lg border border-[#D8C7AF] bg-white px-2 py-1.5 text-[11px] font-semibold text-[#35291F] hover:bg-[#35291F] hover:text-white transition"
                                         >
-                                            Admin
+                                            Customer
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => fillDemo('staff@woodcraft.com')}
+                                            onClick={() => fillLoginDemo('staff@woodcraft.com', 'staff')}
                                             className="rounded-lg border border-[#D8C7AF] bg-white px-2 py-1.5 text-[11px] font-semibold text-[#35291F] hover:bg-[#35291F] hover:text-white transition"
                                         >
                                             Staff
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => fillDemo('client@woodcraft.com')}
+                                            onClick={() => fillLoginDemo('c20245392.dequito@csav.edu.ph', 'admin')}
                                             className="rounded-lg border border-[#D8C7AF] bg-white px-2 py-1.5 text-[11px] font-semibold text-[#35291F] hover:bg-[#35291F] hover:text-white transition"
                                         >
-                                            Customer
+                                            Admin
                                         </button>
                                     </div>
                                 </div>
 
                                 <div className="border-t border-[#D8C7AF]/40 pt-4 text-center text-xs text-[#795C43]">
-                                    Don't have a customer account?{' '}
+                                    Don't have a {selectedRole} account?{' '}
                                     <button
                                         type="button"
                                         onClick={() => setActiveTab('register')}
                                         className="font-semibold text-[#35291F] underline hover:text-[#795C43]"
                                     >
-                                        Create one now
+                                        Register as {selectedRole.toUpperCase()} &rarr;
                                     </button>
                                 </div>
                             </div>
                         )}
 
                         {/* ============================================================== */}
-                        {/* TAB 2: CUSTOMER REGISTRATION                                  */}
+                        {/* TAB 2: ROLE-SPECIFIC REGISTRATION                              */}
                         {/* ============================================================== */}
                         {activeTab === 'register' && (
                             <div className="space-y-5">
                                 <div>
                                     <div className="flex items-center gap-2">
                                         <span className="rounded-full bg-[#D8C7AF]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#795C43]">
-                                            Customer Registration
+                                            {selectedRole} Registration
                                         </span>
                                     </div>
                                     <h1 className="mt-2 font-serif text-2xl sm:text-3xl font-bold text-[#35291F]">
-                                        Create Account
+                                        {selectedRole === 'admin'
+                                            ? 'Register Administrator'
+                                            : selectedRole === 'staff'
+                                              ? 'Register Production Staff'
+                                              : 'Create Customer Account'}
                                     </h1>
                                     <p className="mt-1 text-xs text-[#795C43]">
-                                        Register to configure bespoke furniture, calculate transparent quotes, and track manufacturing.
+                                        {selectedRole === 'admin'
+                                            ? 'Executive registration requiring master administrative security verification.'
+                                            : selectedRole === 'staff'
+                                              ? 'Workshop staff registration requiring authorized manufacturing team passcode.'
+                                              : 'Join WOODCRAFT to configure custom furniture and monitor production progress.'}
                                     </p>
                                 </div>
 
                                 <form onSubmit={submitRegister} className="space-y-4">
+                                    <input type="hidden" name="role" value={selectedRole} />
+
                                     <div>
                                         <Label
                                             htmlFor="name"
@@ -397,7 +502,13 @@ export default function UnifiedAuth({
                                             autoComplete="name"
                                             value={registerForm.data.name}
                                             onChange={(e) => registerForm.setData('name', e.target.value)}
-                                            placeholder="Maria Santos"
+                                            placeholder={
+                                                selectedRole === 'admin'
+                                                    ? 'Administrator Dequito'
+                                                    : selectedRole === 'staff'
+                                                      ? 'Staff Woodworker'
+                                                      : 'Maria Santos'
+                                            }
                                             className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
                                         />
                                         <InputError message={registerForm.errors.name} className="mt-1" />
@@ -417,11 +528,96 @@ export default function UnifiedAuth({
                                             autoComplete="email"
                                             value={registerForm.data.email}
                                             onChange={(e) => registerForm.setData('email', e.target.value)}
-                                            placeholder="maria@example.com"
+                                            placeholder={
+                                                selectedRole === 'admin'
+                                                    ? 'admin@woodcraft.com'
+                                                    : selectedRole === 'staff'
+                                                      ? 'staff.new@woodcraft.com'
+                                                      : 'maria@example.com'
+                                            }
                                             className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
                                         />
                                         <InputError message={registerForm.errors.email} className="mt-1" />
                                     </div>
+
+                                    {/* SECURITY KEY FIELDS FOR ELEVATED ROLES */}
+                                    {selectedRole === 'admin' && (
+                                        <div className="rounded-xl border border-[#795C43]/40 bg-[#F4F0E8] p-3 space-y-2">
+                                            <div className="flex items-center justify-between">
+                                                <Label
+                                                    htmlFor="admin_key"
+                                                    className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#35291F]"
+                                                >
+                                                    <Lock className="h-3.5 w-3.5 text-[#795C43]" />
+                                                    Master Admin Security Key
+                                                </Label>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => fillKey('WOODCRAFT-ADMIN-2026')}
+                                                    className="text-[10px] font-bold text-[#795C43] hover:underline"
+                                                >
+                                                    Fill Demo Key
+                                                </button>
+                                            </div>
+                                            <Input
+                                                id="admin_key"
+                                                type="password"
+                                                required
+                                                value={registerForm.data.admin_key}
+                                                onChange={(e) =>
+                                                    registerForm.setData('admin_key', e.target.value)
+                                                }
+                                                placeholder="Enter Master Security Key"
+                                                className="border-[#D8C7AF] bg-white focus-visible:ring-[#795C43]"
+                                            />
+                                            <div className="flex items-center justify-between text-[10px] text-[#795C43]">
+                                                <span>Restricted to executive personnel</span>
+                                                <span className="font-mono bg-[#D8C7AF]/40 px-1.5 py-0.5 rounded">
+                                                    Demo: WOODCRAFT-ADMIN-2026
+                                                </span>
+                                            </div>
+                                            <InputError message={registerForm.errors.admin_key} className="mt-1" />
+                                        </div>
+                                    )}
+
+                                    {selectedRole === 'staff' && (
+                                        <div className="rounded-xl border border-[#795C43]/40 bg-[#F4F0E8] p-3 space-y-2">
+                                            <div className="flex items-center justify-between">
+                                                <Label
+                                                    htmlFor="staff_key"
+                                                    className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#35291F]"
+                                                >
+                                                    <Wrench className="h-3.5 w-3.5 text-[#795C43]" />
+                                                    Workshop Staff Passcode
+                                                </Label>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => fillKey('WOODCRAFT-STAFF-2026')}
+                                                    className="text-[10px] font-bold text-[#795C43] hover:underline"
+                                                >
+                                                    Fill Demo Passcode
+                                                </button>
+                                            </div>
+                                            <Input
+                                                id="staff_key"
+                                                type="password"
+                                                required
+                                                value={registerForm.data.staff_key}
+                                                onChange={(e) =>
+                                                    registerForm.setData('staff_key', e.target.value)
+                                                }
+                                                placeholder="Enter Workshop Team Passcode"
+                                                className="border-[#D8C7AF] bg-white focus-visible:ring-[#795C43]"
+                                            />
+                                            <div className="flex items-center justify-between text-[10px] text-[#795C43]">
+                                                <span>Restricted to workshop staff</span>
+                                                <span className="font-mono bg-[#D8C7AF]/40 px-1.5 py-0.5 rounded">
+                                                    Demo: WOODCRAFT-STAFF-2026
+                                                </span>
+                                            </div>
+                                            <InputError message={registerForm.errors.staff_key} className="mt-1" />
+                                        </div>
+                                    )}
 
                                     <div>
                                         <Label
@@ -468,34 +664,26 @@ export default function UnifiedAuth({
                                         />
                                     </div>
 
-                                    <div className="rounded-lg bg-[#F4F0E8] p-3 text-[11px] text-[#795C43] border border-[#D8C7AF]/60">
-                                        <div className="flex items-center gap-1.5 font-semibold text-[#35291F] mb-1">
-                                            <UserCheck className="h-3.5 w-3.5 text-[#795C43]" />
-                                            Customer Account Security
-                                        </div>
-                                        Your account is securely initialized with Customer privileges. Staff and Administrator access is managed through backend governance.
-                                    </div>
-
                                     <Button
                                         type="submit"
                                         disabled={registerForm.processing}
-                                        className="w-full bg-[#795C43] hover:bg-[#35291F] text-white py-2.5 text-sm font-semibold transition"
+                                        className="w-full bg-[#795C43] hover:bg-[#35291F] text-white py-2.5 text-sm font-semibold transition shadow-sm"
                                     >
                                         {registerForm.processing && (
                                             <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
                                         )}
-                                        Create Customer Account
+                                        Register as {selectedRole.toUpperCase()}
                                     </Button>
                                 </form>
 
                                 <div className="border-t border-[#D8C7AF]/40 pt-4 text-center text-xs text-[#795C43]">
-                                    Already have an account?{' '}
+                                    Already have a {selectedRole} account?{' '}
                                     <button
                                         type="button"
                                         onClick={() => setActiveTab('login')}
                                         className="font-semibold text-[#35291F] underline hover:text-[#795C43]"
                                     >
-                                        Sign In
+                                        Sign In as {selectedRole.toUpperCase()}
                                     </button>
                                 </div>
                             </div>
