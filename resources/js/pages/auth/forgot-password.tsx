@@ -123,22 +123,10 @@ export default function ForgotPassword({ status, prefillEmail = '' }: Props) {
                                     autoFocus
                                     value={data.email}
                                     onChange={(e) => setData('email', e.target.value)}
-                                    placeholder="c20245392.dequito@gmail.com"
+                                    placeholder="Enter your registered email address"
                                     className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
                                 />
                                 <InputError message={errors.email} className="mt-1" />
-                            </div>
-
-                            {/* Quick fill button for admin */}
-                            <div className="flex items-center justify-between text-xs pt-1">
-                                <span className="text-[#795C43]">Your Admin Account:</span>
-                                <button
-                                    type="button"
-                                    onClick={() => setData('email', 'c20245392.dequito@gmail.com')}
-                                    className="font-semibold text-[#35291F] underline hover:text-[#795C43]"
-                                >
-                                    c20245392.dequito@gmail.com
-                                </button>
                             </div>
 
                             <Button

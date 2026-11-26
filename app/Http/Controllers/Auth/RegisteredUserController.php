@@ -62,7 +62,7 @@ class RegisteredUserController extends Controller
             $staffKey = env('STAFF_REGISTRATION_KEY', 'WOODCRAFT-STAFF-2026');
             if (trim((string) $request->input('staff_key')) !== $staffKey) {
                 throw ValidationException::withMessages([
-                    'staff_key' => 'Invalid Production Staff Passcode. Please provide the authorized workshop passcode (Demo: WOODCRAFT-STAFF-2026).',
+                    'staff_key' => 'Invalid Production Staff Passcode. Please provide the authorized workshop passcode.',
                 ]);
             }
         } else {

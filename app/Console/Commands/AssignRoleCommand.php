@@ -43,8 +43,12 @@ class AssignRoleCommand extends Command
         $user = User::where('email', $email)->first();
 
         if ($user) {
-            $user->update(['role' => $role]);
-            $this->info("Updated user '{$user->email}' to role: [{$role}].");
+            $updates = ['role' => $role];
+            if ($this->option('password')) {
+                $updates['password'] = Hash::make($this->option('password'));
+            }
+            $user->update($updates);
+            $this->info("Updated user '{$user->email}' to role: [{$role}]. Password has been updated.");
 
             return self::SUCCESS;
         }

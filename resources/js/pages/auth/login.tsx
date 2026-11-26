@@ -8,7 +8,6 @@ import {
     Briefcase,
     CheckCircle2,
     Hammer,
-    KeyRound,
     Layers,
     LoaderCircle,
     Lock,
@@ -95,21 +94,6 @@ export default function UnifiedAuth({
         registerForm.post(route('register'), {
             onFinish: () => registerForm.reset('password', 'password_confirmation'),
         });
-    };
-
-    // Quick demo autofill helper for evaluators
-    const fillLoginDemo = (email: string, role: UserRole) => {
-        setActiveTab('login');
-        setSelectedRole(role);
-        loginForm.setData({
-            email,
-            password: 'password',
-            remember: false,
-        });
-    };
-
-    const fillStaffKey = (key: string) => {
-        registerForm.setData('staff_key', key);
     };
 
     return (
@@ -377,13 +361,7 @@ export default function UnifiedAuth({
                                             autoComplete="email"
                                             value={loginForm.data.email}
                                             onChange={(e) => loginForm.setData('email', e.target.value)}
-                                            placeholder={
-                                                selectedRole === 'admin'
-                                                    ? 'c20245392.dequito@gmail.com'
-                                                    : selectedRole === 'staff'
-                                                      ? 'staff@woodcraft.com'
-                                                      : 'client@woodcraft.com'
-                                            }
+                                            placeholder="Enter your registered email address"
                                             className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
                                         />
                                         <InputError message={loginForm.errors.email} className="mt-1" />
@@ -399,9 +377,7 @@ export default function UnifiedAuth({
                                             </Label>
                                             {canResetPassword && (
                                                 <Link
-                                                    href={route('password.request', {
-                                                        email: loginForm.data.email || (selectedRole === 'admin' ? 'c20245392.dequito@gmail.com' : ''),
-                                                    })}
+                                                    href={route('password.request')}
                                                     className="text-xs font-medium text-[#795C43] hover:text-[#35291F] hover:underline"
                                                 >
                                                     Forgot password?
@@ -447,40 +423,6 @@ export default function UnifiedAuth({
                                     </Button>
                                 </form>
 
-                                {/* Quick Demo Autofill Helper for Evaluators */}
-                                <div className="rounded-xl border border-[#D8C7AF]/60 bg-[#F4F0E8]/70 p-3 text-xs">
-                                    <div className="flex items-center justify-between text-[#795C43] mb-2 font-semibold">
-                                        <span className="flex items-center gap-1.5">
-                                            <KeyRound className="h-3.5 w-3.5" />
-                                            Quick Demo Fill (Click):
-                                        </span>
-                                    </div>
-                                    <div className="grid grid-cols-3 gap-1.5 text-center">
-                                        <button
-                                            type="button"
-                                            onClick={() => fillLoginDemo('client@woodcraft.com', 'customer')}
-                                            className="rounded-lg border border-[#D8C7AF] bg-white px-2 py-1.5 text-[11px] font-semibold text-[#35291F] hover:bg-[#35291F] hover:text-white transition"
-                                        >
-                                            Customer
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => fillLoginDemo('staff@woodcraft.com', 'staff')}
-                                            className="rounded-lg border border-[#D8C7AF] bg-white px-2 py-1.5 text-[11px] font-semibold text-[#35291F] hover:bg-[#35291F] hover:text-white transition"
-                                        >
-                                            Staff
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => fillLoginDemo('c20245392.dequito@gmail.com', 'admin')}
-                                            className="rounded-lg border border-[#D8C7AF] bg-white px-2 py-1.5 text-[11px] font-semibold text-[#35291F] hover:bg-[#35291F] hover:text-white transition"
-                                            title="Admin Account: c20245392.dequito@gmail.com"
-                                        >
-                                            Admin
-                                        </button>
-                                    </div>
-                                </div>
-
                                 {/* Footer link logic: NO registration for Admin */}
                                 {selectedRole === 'admin' ? (
                                     <div className="rounded-xl bg-[#F4F0E8] border border-[#D8C7AF]/70 p-3 text-center text-xs text-[#795C43]">
@@ -490,7 +432,7 @@ export default function UnifiedAuth({
                                         </div>
                                         <span>Administrator accounts are provisioned via administrative governance. Forgot your credentials? Use{' '}</span>
                                         <Link
-                                            href={route('password.request', { email: 'c20245392.dequito@gmail.com' })}
+                                            href={route('password.request')}
                                             className="font-bold text-[#35291F] underline hover:text-[#795C43]"
                                         >
                                             Forgot Password
@@ -555,11 +497,7 @@ export default function UnifiedAuth({
                                             autoComplete="name"
                                             value={registerForm.data.name}
                                             onChange={(e) => registerForm.setData('name', e.target.value)}
-                                            placeholder={
-                                                selectedRole === 'staff'
-                                                    ? 'Staff Woodworker'
-                                                    : 'Maria Santos'
-                                            }
+                                            placeholder="Enter your full name"
                                             className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
                                         />
                                         <InputError message={registerForm.errors.name} className="mt-1" />
@@ -579,11 +517,7 @@ export default function UnifiedAuth({
                                             autoComplete="email"
                                             value={registerForm.data.email}
                                             onChange={(e) => registerForm.setData('email', e.target.value)}
-                                            placeholder={
-                                                selectedRole === 'staff'
-                                                    ? 'staff.new@woodcraft.com'
-                                                    : 'maria@example.com'
-                                            }
+                                            placeholder="Enter your email address"
                                             className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
                                         />
                                         <InputError message={registerForm.errors.email} className="mt-1" />
@@ -592,22 +526,13 @@ export default function UnifiedAuth({
                                     {/* SECURITY KEY FIELD FOR WORKSHOP STAFF */}
                                     {selectedRole === 'staff' && (
                                         <div className="rounded-xl border border-[#795C43]/40 bg-[#F4F0E8] p-3 space-y-2">
-                                            <div className="flex items-center justify-between">
-                                                <Label
-                                                    htmlFor="staff_key"
-                                                    className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#35291F]"
-                                                >
-                                                    <Wrench className="h-3.5 w-3.5 text-[#795C43]" />
-                                                    Workshop Staff Passcode
-                                                </Label>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => fillStaffKey('WOODCRAFT-STAFF-2026')}
-                                                    className="text-[10px] font-bold text-[#795C43] hover:underline"
-                                                >
-                                                    Fill Demo Passcode
-                                                </button>
-                                            </div>
+                                            <Label
+                                                htmlFor="staff_key"
+                                                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#35291F]"
+                                            >
+                                                <Wrench className="h-3.5 w-3.5 text-[#795C43]" />
+                                                Workshop Staff Passcode
+                                            </Label>
                                             <Input
                                                 id="staff_key"
                                                 type="password"
@@ -616,14 +541,11 @@ export default function UnifiedAuth({
                                                 onChange={(e) =>
                                                     registerForm.setData('staff_key', e.target.value)
                                                 }
-                                                placeholder="Enter Workshop Team Passcode"
+                                                placeholder="Enter authorized workshop passcode"
                                                 className="border-[#D8C7AF] bg-white focus-visible:ring-[#795C43]"
                                             />
-                                            <div className="flex items-center justify-between text-[10px] text-[#795C43]">
-                                                <span>Restricted to workshop staff</span>
-                                                <span className="font-mono bg-[#D8C7AF]/40 px-1.5 py-0.5 rounded">
-                                                    Demo: WOODCRAFT-STAFF-2026
-                                                </span>
+                                            <div className="text-[10px] text-[#795C43]">
+                                                Restricted to authorized workshop production personnel.
                                             </div>
                                             <InputError message={registerForm.errors.staff_key} className="mt-1" />
                                         </div>
