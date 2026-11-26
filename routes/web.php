@@ -56,6 +56,8 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
     Route::post('/orders', [CustomerPortalController::class, 'storeOrder'])->name('orders.store');
     Route::get('/orders', [CustomerPortalController::class, 'myOrders'])->name('orders');
     Route::get('/orders/{customOrder}/track', [CustomerPortalController::class, 'track'])->name('orders.track');
+    Route::patch('/orders/{customOrder}/cancel', [CustomerPortalController::class, 'cancelOrder'])->name('orders.cancel');
+    Route::patch('/orders/{customOrder}/deposit', [CustomerPortalController::class, 'updateDeposit'])->name('orders.deposit');
 });
 
 // Production Staff Portal (Accessible to Staff and Admin)

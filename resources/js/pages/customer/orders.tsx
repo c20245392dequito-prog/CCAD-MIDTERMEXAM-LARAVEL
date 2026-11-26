@@ -57,25 +57,25 @@ export default function CustomerOrders({ orders }: Props) {
         >
             <Head title="My Custom Orders — WOODCRAFT" />
 
-            <div className="min-h-screen bg-[#F4F0E8] p-4 sm:p-6 lg:p-8 font-sans text-[#35291F]">
+            <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0F1110] p-4 sm:p-6 lg:p-8 font-sans text-[#161614] dark:text-[#F4F4F0]">
                 <div className="mx-auto max-w-7xl space-y-6">
                     {/* Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D8C7AF] pb-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E0D8] dark:border-[#2A2F2C] pb-6">
                         <div>
-                            <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                 Order History & Status
                             </span>
-                            <h1 className="mt-1 font-serif text-3xl font-bold text-[#35291F]">
+                            <h1 className="mt-1 font-serif text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">
                                 My Custom Furniture Orders
                             </h1>
-                            <p className="mt-1 text-sm text-[#795C43]">
+                            <p className="mt-1 text-sm text-[#1B4332] dark:text-[#D4AF37]">
                                 Track the manufacturing progress and deposit verification for all your orders.
                             </p>
                         </div>
 
                         <Link
                             href="/customer/customize"
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#795C43] px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#35291F] transition shrink-0"
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#1B4332] dark:bg-[#2D6A4F] px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#12211A] dark:bg-[#16261E] transition shrink-0"
                         >
                             <Plus className="h-4 w-4" />
                             Place New Custom Order
@@ -83,17 +83,17 @@ export default function CustomerOrders({ orders }: Props) {
                     </div>
 
                     {/* Orders Table */}
-                    <div className="overflow-hidden rounded-2xl border border-[#D8C7AF] bg-white shadow-sm">
+                    <div className="overflow-hidden rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] shadow-sm">
                         {orders.data.length === 0 ? (
                             <div className="p-12 text-center">
-                                <Armchair className="mx-auto h-12 w-12 text-[#D8C7AF]" />
-                                <h3 className="mt-3 font-semibold text-[#35291F]">No orders found</h3>
-                                <p className="mt-1 text-sm text-[#795C43]">
+                                <Armchair className="mx-auto h-12 w-12 text-[#B68D40] dark:text-[#D4AF37]" />
+                                <h3 className="mt-3 font-semibold text-[#161614] dark:text-[#F4F4F0]">No orders found</h3>
+                                <p className="mt-1 text-sm text-[#1B4332] dark:text-[#D4AF37]">
                                     You have not submitted any custom furniture orders yet.
                                 </p>
                                 <Link
                                     href="/customer/customize"
-                                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#795C43] px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#35291F] transition"
+                                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#1B4332] dark:bg-[#2D6A4F] px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#12211A] dark:bg-[#16261E] transition"
                                 >
                                     <Sparkles className="h-4 w-4" />
                                     Customize a Piece
@@ -102,7 +102,7 @@ export default function CustomerOrders({ orders }: Props) {
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
-                                    <thead className="bg-[#F4F0E8]/70 text-xs uppercase tracking-wider text-[#795C43]">
+                                    <thead className="bg-[#F2EFE9]/80 dark:bg-[#1E221F] text-xs uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                         <tr>
                                             <th className="px-6 py-4">Order ID</th>
                                             <th className="px-6 py-4">Furniture Model</th>
@@ -114,23 +114,23 @@ export default function CustomerOrders({ orders }: Props) {
                                             <th className="px-6 py-4 text-right">Actions</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-[#D8C7AF]/40">
+                                    <tbody className="divide-y divide-[#E5E0D8]/70 dark:divide-[#2A2F2C]">
                                         {orders.data.map((order) => (
-                                            <tr key={order.id} className="hover:bg-[#F4F0E8]/30 transition">
-                                                <td className="px-6 py-4 font-mono font-bold text-[#35291F]">
+                                            <tr key={order.id} className="hover:bg-[#F2EFE9]/30 dark:bg-[#1E221F]/30 transition">
+                                                <td className="px-6 py-4 font-mono font-bold text-[#161614] dark:text-[#F4F4F0]">
                                                     #{order.id}
                                                 </td>
-                                                <td className="px-6 py-4 font-semibold text-[#35291F]">
+                                                <td className="px-6 py-4 font-semibold text-[#161614] dark:text-[#F4F4F0]">
                                                     {order.furniture_model?.name ?? 'Bespoke Model'}
                                                 </td>
-                                                <td className="px-6 py-4 text-xs text-[#795C43]">
-                                                    <div><span className="font-semibold text-[#35291F]">Timber:</span> {order.wood_type?.name ?? 'Standard'}</div>
-                                                    <div><span className="font-semibold text-[#35291F]">Finish:</span> {order.finish?.color_name ?? 'Natural'}</div>
+                                                <td className="px-6 py-4 text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                                    <div><span className="font-semibold text-[#161614] dark:text-[#F4F4F0]">Timber:</span> {order.wood_type?.name ?? 'Standard'}</div>
+                                                    <div><span className="font-semibold text-[#161614] dark:text-[#F4F4F0]">Finish:</span> {order.finish?.color_name ?? 'Natural'}</div>
                                                 </td>
-                                                <td className="px-6 py-4 text-xs font-mono text-[#35291F] max-w-xs truncate">
+                                                <td className="px-6 py-4 text-xs font-mono text-[#161614] dark:text-[#F4F4F0] max-w-xs truncate">
                                                     {order.custom_dimensions}
                                                 </td>
-                                                <td className="px-6 py-4 font-semibold text-[#35291F]">
+                                                <td className="px-6 py-4 font-semibold text-[#161614] dark:text-[#F4F4F0]">
                                                     {money(order.total_price)}
                                                 </td>
                                                 <td className="px-6 py-4">
@@ -153,7 +153,7 @@ export default function CustomerOrders({ orders }: Props) {
                                                 <td className="px-6 py-4 text-right">
                                                     <Link
                                                         href={`/customer/orders/${order.id}/track`}
-                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8C7AF] bg-white px-3 py-1.5 text-xs font-semibold text-[#795C43] hover:border-[#795C43] hover:bg-[#F4F0E8] transition"
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] px-3 py-1.5 text-xs font-semibold text-[#1B4332] dark:text-[#D4AF37] hover:border-[#1B4332] dark:border-[#34A874] hover:bg-[#EAE5DC] dark:hover:bg-[#262B27] transition"
                                                     >
                                                         <Eye className="h-3.5 w-3.5" />
                                                         Track Progress

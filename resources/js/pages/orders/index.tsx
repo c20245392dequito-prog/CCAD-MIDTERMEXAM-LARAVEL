@@ -42,7 +42,7 @@ export default function CustomOrdersIndex({ orders }: Props) {
                         </Link>
                     </div>
 
-                    <div className="overflow-x-auto rounded-xl bg-white shadow">
+                    <div className="overflow-x-auto rounded-xl bg-white dark:bg-[#181B19] shadow">
                         <table className="w-full text-left">
                             <thead className="bg-gray-200">
                                 <tr>

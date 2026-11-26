@@ -39,7 +39,7 @@ export default function FurnitureModelsIndex({ furnitureModels }: Props) {
                         </Link>
                     </div>
 
-                    <div className="overflow-x-auto rounded-xl bg-white shadow">
+                    <div className="overflow-x-auto rounded-xl bg-white dark:bg-[#181B19] shadow">
                         <table className="w-full text-left">
                             <thead className="bg-stone-200">
                                 <tr>

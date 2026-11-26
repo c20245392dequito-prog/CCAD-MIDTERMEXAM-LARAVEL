@@ -231,30 +231,30 @@ export default function CustomerCustomize({
         >
             <Head title="Customize Furniture — WOODCRAFT" />
 
-            <div className="min-h-screen bg-[#F4F0E8] p-4 sm:p-6 lg:p-8 font-sans text-[#35291F]">
+            <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0F1110] p-4 sm:p-6 lg:p-8 font-sans text-[#161614] dark:text-[#F4F4F0]">
                 <div className="mx-auto max-w-7xl space-y-8">
                     {/* Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D8C7AF] pb-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E0D8] dark:border-[#2A2F2C] pb-6">
                         <div>
                             <div className="flex items-center gap-2">
                                 <span className="rounded-full bg-[#71806A]/20 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-[#71806A]">
                                     Precision Customizer
                                 </span>
-                                <span className="text-xs text-[#795C43]">
+                                <span className="text-xs text-[#1B4332] dark:text-[#D4AF37]">
                                     Automated Price Calculation
                                 </span>
                             </div>
-                            <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-bold text-[#35291F]">
+                            <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-bold text-[#161614] dark:text-[#F4F4F0]">
                                 Bespoke Furniture Builder
                             </h1>
-                            <p className="mt-1 text-sm text-[#795C43]">
+                            <p className="mt-1 text-sm text-[#1B4332] dark:text-[#D4AF37]">
                                 Select your baseline timber design, specify custom dimensions, and pick your hand-rubbed finishes.
                             </p>
                         </div>
 
                         <Link
                             href="/customer/furniture"
-                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#795C43] hover:text-[#35291F]"
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1B4332] dark:text-[#D4AF37] hover:text-[#161614] dark:text-[#F4F4F0]"
                         >
                             &larr; Browse Catalog
                         </Link>
@@ -268,17 +268,17 @@ export default function CustomerCustomize({
                             {/* ----------------------------------------------------- */}
                             {/* STEP 1: FURNITURE MODEL SELECTION                     */}
                             {/* ----------------------------------------------------- */}
-                            <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                            <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                                 <div className="flex items-center justify-between mb-4">
                                     <div className="flex items-center gap-2.5">
-                                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#795C43] text-white text-xs font-bold">
+                                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white text-xs font-bold">
                                             1
                                         </div>
-                                        <h2 className="font-serif text-lg font-bold text-[#35291F]">
+                                        <h2 className="font-serif text-lg font-bold text-[#161614] dark:text-[#F4F4F0]">
                                             Select Baseline Furniture Model
                                         </h2>
                                     </div>
-                                    <span className="text-xs font-semibold text-[#795C43]">
+                                    <span className="text-xs font-semibold text-[#1B4332] dark:text-[#D4AF37]">
                                         {furnitureModels.length} Models Available
                                     </span>
                                 </div>
@@ -292,27 +292,27 @@ export default function CustomerCustomize({
                                                 onClick={() => setData('furniture_model_id', String(model.id))}
                                                 className={`cursor-pointer rounded-xl border p-4 transition relative ${
                                                     isSelected
-                                                        ? 'border-[#795C43] bg-[#F4F0E8] ring-2 ring-[#795C43]'
-                                                        : 'border-[#D8C7AF]/60 bg-white hover:border-[#795C43]/60 hover:bg-[#F4F0E8]/40'
+                                                        ? 'border-[#1B4332] dark:border-[#34A874] bg-[#FAF9F6] dark:bg-[#0F1110] ring-2 ring-[#1B4332] dark:ring-[#34A874]'
+                                                        : 'border-[#E5E0D8]/80 dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] hover:border-[#1B4332] dark:border-[#34A874]/60 hover:bg-[#F2EFE9]/50 dark:bg-[#1E221F]/50'
                                                 }`}
                                             >
                                                 {isSelected && (
-                                                    <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#795C43] text-white">
+                                                    <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white">
                                                         <Check className="h-3 w-3" />
                                                     </span>
                                                 )}
                                                 <div className="pr-6">
-                                                    <h3 className="font-semibold text-[#35291F] text-base">
+                                                    <h3 className="font-semibold text-[#161614] dark:text-[#F4F4F0] text-base">
                                                         {model.name}
                                                     </h3>
-                                                    <p className="mt-1 text-xs text-[#795C43] line-clamp-2">
+                                                    <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37] line-clamp-2">
                                                         {model.description || 'Mastercrafted solid timber structure.'}
                                                     </p>
-                                                    <div className="mt-3 flex items-center justify-between border-t border-[#D8C7AF]/40 pt-2">
-                                                        <span className="text-[11px] uppercase tracking-wider text-[#795C43]">
+                                                    <div className="mt-3 flex items-center justify-between border-t border-[#E5E0D8]/60 dark:border-[#2A2F2C] pt-2">
+                                                        <span className="text-[11px] uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                                             Base Cost:
                                                         </span>
-                                                        <span className="font-mono text-sm font-bold text-[#35291F]">
+                                                        <span className="font-mono text-sm font-bold text-[#161614] dark:text-[#F4F4F0]">
                                                             {money(model.base_cost)}
                                                         </span>
                                                     </div>
@@ -327,17 +327,17 @@ export default function CustomerCustomize({
                             {/* ----------------------------------------------------- */}
                             {/* STEP 2: WOOD SPECIES SELECTION                        */}
                             {/* ----------------------------------------------------- */}
-                            <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                            <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                                 <div className="flex items-center justify-between mb-4">
                                     <div className="flex items-center gap-2.5">
-                                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#795C43] text-white text-xs font-bold">
+                                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white text-xs font-bold">
                                             2
                                         </div>
-                                        <h2 className="font-serif text-lg font-bold text-[#35291F]">
+                                        <h2 className="font-serif text-lg font-bold text-[#161614] dark:text-[#F4F4F0]">
                                             Select Timber Species (Wood Type)
                                         </h2>
                                     </div>
-                                    <div className="flex items-center gap-1 text-xs font-semibold text-[#795C43]">
+                                    <div className="flex items-center gap-1 text-xs font-semibold text-[#1B4332] dark:text-[#D4AF37]">
                                         <Trees className="h-4 w-4" />
                                         <span>{woodTypes.length} Timber Grades</span>
                                     </div>
@@ -355,35 +355,35 @@ export default function CustomerCustomize({
                                                 onClick={() => setData('wood_type_id', String(wood.id))}
                                                 className={`cursor-pointer rounded-xl border p-4 transition relative flex flex-col justify-between ${
                                                     isSelected
-                                                        ? 'border-[#795C43] bg-[#F4F0E8] ring-2 ring-[#795C43]'
-                                                        : 'border-[#D8C7AF]/60 bg-white hover:border-[#795C43]/60 hover:bg-[#F4F0E8]/40'
+                                                        ? 'border-[#1B4332] dark:border-[#34A874] bg-[#FAF9F6] dark:bg-[#0F1110] ring-2 ring-[#1B4332] dark:ring-[#34A874]'
+                                                        : 'border-[#E5E0D8]/80 dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] hover:border-[#1B4332] dark:border-[#34A874]/60 hover:bg-[#F2EFE9]/50 dark:bg-[#1E221F]/50'
                                                 }`}
                                             >
                                                 {isSelected && (
-                                                    <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#795C43] text-white">
+                                                    <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white">
                                                         <Check className="h-3 w-3" />
                                                     </span>
                                                 )}
 
                                                 <div>
                                                     <div className="flex items-center gap-2">
-                                                        <h4 className="font-semibold text-sm text-[#35291F]">
+                                                        <h4 className="font-semibold text-sm text-[#161614] dark:text-[#F4F4F0]">
                                                             {wood.name}
                                                         </h4>
                                                     </div>
-                                                    <p className="mt-1 text-xs text-[#795C43] leading-relaxed">
+                                                    <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37] leading-relaxed">
                                                         {desc}
                                                     </p>
                                                 </div>
 
-                                                <div className="mt-3 flex items-center justify-between border-t border-[#D8C7AF]/40 pt-2 text-xs">
-                                                    <span className="text-[11px] text-[#795C43]">
+                                                <div className="mt-3 flex items-center justify-between border-t border-[#E5E0D8]/60 dark:border-[#2A2F2C] pt-2 text-xs">
+                                                    <span className="text-[11px] text-[#1B4332] dark:text-[#D4AF37]">
                                                         {tier.label}
                                                     </span>
                                                     <span className={`font-mono font-bold ${
                                                         tier.badge === 'Included'
                                                             ? 'text-emerald-700'
-                                                            : 'text-[#795C43]'
+                                                            : 'text-[#1B4332] dark:text-[#D4AF37]'
                                                     }`}>
                                                         {tier.badge}
                                                     </span>
@@ -398,17 +398,17 @@ export default function CustomerCustomize({
                             {/* ----------------------------------------------------- */}
                             {/* STEP 3: FINISH & COLOR TONE SELECTION                 */}
                             {/* ----------------------------------------------------- */}
-                            <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                            <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                                 <div className="flex items-center justify-between mb-4">
                                     <div className="flex items-center gap-2.5">
-                                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#795C43] text-white text-xs font-bold">
+                                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white text-xs font-bold">
                                             3
                                         </div>
-                                        <h2 className="font-serif text-lg font-bold text-[#35291F]">
+                                        <h2 className="font-serif text-lg font-bold text-[#161614] dark:text-[#F4F4F0]">
                                             Select Finish Tone & Protective Coat
                                         </h2>
                                     </div>
-                                    <div className="flex items-center gap-1 text-xs font-semibold text-[#795C43]">
+                                    <div className="flex items-center gap-1 text-xs font-semibold text-[#1B4332] dark:text-[#D4AF37]">
                                         <Palette className="h-4 w-4" />
                                         <span>{finishes.length} Tones & Sheens</span>
                                     </div>
@@ -426,8 +426,8 @@ export default function CustomerCustomize({
                                                 onClick={() => setData('finish_id', String(finish.id))}
                                                 className={`cursor-pointer rounded-xl border p-3.5 transition relative flex items-start gap-3 ${
                                                     isSelected
-                                                        ? 'border-[#795C43] bg-[#F4F0E8] ring-2 ring-[#795C43]'
-                                                        : 'border-[#D8C7AF]/60 bg-white hover:border-[#795C43]/60 hover:bg-[#F4F0E8]/40'
+                                                        ? 'border-[#1B4332] dark:border-[#34A874] bg-[#FAF9F6] dark:bg-[#0F1110] ring-2 ring-[#1B4332] dark:ring-[#34A874]'
+                                                        : 'border-[#E5E0D8]/80 dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] hover:border-[#1B4332] dark:border-[#34A874]/60 hover:bg-[#F2EFE9]/50 dark:bg-[#1E221F]/50'
                                                 }`}
                                             >
                                                 {/* Color Swatch Circle */}
@@ -438,19 +438,19 @@ export default function CustomerCustomize({
                                                 />
 
                                                 <div className="flex-1 min-w-0 pr-4">
-                                                    <div className="font-semibold text-xs text-[#35291F] truncate">
+                                                    <div className="font-semibold text-xs text-[#161614] dark:text-[#F4F4F0] truncate">
                                                         {finish.color_name}
                                                     </div>
-                                                    <div className="text-[10px] text-[#795C43]">
+                                                    <div className="text-[10px] text-[#1B4332] dark:text-[#D4AF37]">
                                                         {tier.label}
                                                     </div>
-                                                    <div className="mt-1 font-mono text-[11px] font-bold text-[#795C43]">
+                                                    <div className="mt-1 font-mono text-[11px] font-bold text-[#1B4332] dark:text-[#D4AF37]">
                                                         {tier.badge}
                                                     </div>
                                                 </div>
 
                                                 {isSelected && (
-                                                    <span className="absolute top-2.5 right-2.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#795C43] text-white">
+                                                    <span className="absolute top-2.5 right-2.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white">
                                                         <Check className="h-2.5 w-2.5" />
                                                     </span>
                                                 )}
@@ -464,17 +464,17 @@ export default function CustomerCustomize({
                             {/* ----------------------------------------------------- */}
                             {/* STEP 4: CUSTOM DIMENSIONS & AUTOMATED FEE BREAKDOWN   */}
                             {/* ----------------------------------------------------- */}
-                            <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                            <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                                 <div className="flex items-center justify-between mb-4">
                                     <div className="flex items-center gap-2.5">
-                                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#795C43] text-white text-xs font-bold">
+                                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white text-xs font-bold">
                                             4
                                         </div>
-                                        <h2 className="font-serif text-lg font-bold text-[#35291F]">
+                                        <h2 className="font-serif text-lg font-bold text-[#161614] dark:text-[#F4F4F0]">
                                             Custom Dimensions & Craftsmanship
                                         </h2>
                                     </div>
-                                    <span className="text-xs font-semibold text-[#795C43]">
+                                    <span className="text-xs font-semibold text-[#1B4332] dark:text-[#D4AF37]">
                                         Precise Millimeter Tolerance
                                     </span>
                                 </div>
@@ -483,7 +483,7 @@ export default function CustomerCustomize({
                                     {/* 3 Dimension Inputs: Length, Width, Height */}
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                         <div>
-                                            <Label htmlFor="dim-length" className="text-xs font-semibold uppercase tracking-wider text-[#35291F]">
+                                            <Label htmlFor="dim-length" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
                                                 Length (cm)
                                             </Label>
                                             <Input
@@ -493,15 +493,15 @@ export default function CustomerCustomize({
                                                 max="400"
                                                 value={length}
                                                 onChange={(e) => setLength(Number(e.target.value))}
-                                                className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
+                                                className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
                                             />
-                                            <span className="text-[10px] text-[#795C43]">
+                                            <span className="text-[10px] text-[#1B4332] dark:text-[#D4AF37]">
                                                 {getDimensionScaleLabel(length).label} ({getDimensionScaleLabel(length).badge})
                                             </span>
                                         </div>
 
                                         <div>
-                                            <Label htmlFor="dim-width" className="text-xs font-semibold uppercase tracking-wider text-[#35291F]">
+                                            <Label htmlFor="dim-width" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
                                                 Width / Depth (cm)
                                             </Label>
                                             <Input
@@ -511,13 +511,13 @@ export default function CustomerCustomize({
                                                 max="250"
                                                 value={width}
                                                 onChange={(e) => setWidth(Number(e.target.value))}
-                                                className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
+                                                className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
                                             />
-                                            <span className="text-[10px] text-[#795C43]">Front to back span</span>
+                                            <span className="text-[10px] text-[#1B4332] dark:text-[#D4AF37]">Front to back span</span>
                                         </div>
 
                                         <div>
-                                            <Label htmlFor="dim-height" className="text-xs font-semibold uppercase tracking-wider text-[#35291F]">
+                                            <Label htmlFor="dim-height" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
                                                 Height (cm)
                                             </Label>
                                             <Input
@@ -527,15 +527,15 @@ export default function CustomerCustomize({
                                                 max="250"
                                                 value={height}
                                                 onChange={(e) => setHeight(Number(e.target.value))}
-                                                className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
+                                                className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
                                             />
-                                            <span className="text-[10px] text-[#795C43]">Floor to top surface</span>
+                                            <span className="text-[10px] text-[#1B4332] dark:text-[#D4AF37]">Floor to top surface</span>
                                         </div>
                                     </div>
 
                                     {/* Special Notes / Instructions */}
                                     <div>
-                                        <Label htmlFor="special-notes" className="text-xs font-semibold uppercase tracking-wider text-[#35291F]">
+                                        <Label htmlFor="special-notes" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
                                             Special Craftsmanship Specifications / Joinery Notes
                                         </Label>
                                         <Input
@@ -544,88 +544,88 @@ export default function CustomerCustomize({
                                             value={specialNotes}
                                             onChange={(e) => setSpecialNotes(e.target.value)}
                                             placeholder="e.g. Mortise-and-tenon joinery, wire pass-through hole, chamfered edge"
-                                            className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
+                                            className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
                                         />
-                                        <p className="mt-1 text-xs text-[#795C43]">
+                                        <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">
                                             Our production staff will consult these exact requirements during cutting and assembly.
                                         </p>
                                     </div>
 
                                     {/* AUTOMATED CUSTOMIZATION FEE BREAKDOWN (LOCKED - NO MANUAL EDITING) */}
-                                    <div className="rounded-xl border border-[#D8C7AF] bg-[#F4F0E8] p-4.5 space-y-3">
+                                    <div className="rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-[#FAF9F6] dark:bg-[#0F1110] p-4.5 space-y-3">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2">
-                                                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#795C43] text-white">
+                                                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white">
                                                     <Lock className="h-3 w-3" />
                                                 </div>
-                                                <span className="text-xs font-bold uppercase tracking-wider text-[#35291F]">
+                                                <span className="text-xs font-bold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
                                                     Automated Customization Fee Breakdown
                                                 </span>
                                             </div>
-                                            <span className="rounded-full bg-[#795C43]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#795C43]">
+                                            <span className="rounded-full bg-[#1B4332] dark:bg-[#2D6A4F]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#1B4332] dark:text-[#D4AF37]">
                                                 System Calculated &bull; Locked
                                             </span>
                                         </div>
 
-                                        <p className="text-xs text-[#795C43]">
+                                        <p className="text-xs text-[#1B4332] dark:text-[#D4AF37]">
                                             The customization fee is mathematically determined from your chosen hardwood species, finish treatment complexity, and dimensional scale. Customers cannot alter or manipulate this rate.
                                         </p>
 
-                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#D8C7AF]/60 text-xs">
-                                            <div className="rounded-lg bg-white p-2.5 border border-[#D8C7AF]/60">
-                                                <div className="text-[10px] text-[#795C43] uppercase tracking-wider">
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#E5E0D8]/80 dark:border-[#2A2F2C] text-xs">
+                                            <div className="rounded-lg bg-white dark:bg-[#181B19] p-2.5 border border-[#E5E0D8]/80 dark:border-[#2A2F2C]">
+                                                <div className="text-[10px] text-[#1B4332] dark:text-[#D4AF37] uppercase tracking-wider">
                                                     Timber Surcharge
                                                 </div>
-                                                <div className="font-semibold text-[#35291F] truncate">
+                                                <div className="font-semibold text-[#161614] dark:text-[#F4F4F0] truncate">
                                                     {selectedWood?.name || 'Standard'}
                                                 </div>
-                                                <div className="mt-1 font-mono font-bold text-[#795C43]">
+                                                <div className="mt-1 font-mono font-bold text-[#1B4332] dark:text-[#D4AF37]">
                                                     +{money(woodFee)}
                                                 </div>
                                             </div>
 
-                                            <div className="rounded-lg bg-white p-2.5 border border-[#D8C7AF]/60">
-                                                <div className="text-[10px] text-[#795C43] uppercase tracking-wider">
+                                            <div className="rounded-lg bg-white dark:bg-[#181B19] p-2.5 border border-[#E5E0D8]/80 dark:border-[#2A2F2C]">
+                                                <div className="text-[10px] text-[#1B4332] dark:text-[#D4AF37] uppercase tracking-wider">
                                                     Finish Treatment
                                                 </div>
-                                                <div className="font-semibold text-[#35291F] truncate">
+                                                <div className="font-semibold text-[#161614] dark:text-[#F4F4F0] truncate">
                                                     {selectedFinish?.color_name || 'Natural'}
                                                 </div>
-                                                <div className="mt-1 font-mono font-bold text-[#795C43]">
+                                                <div className="mt-1 font-mono font-bold text-[#1B4332] dark:text-[#D4AF37]">
                                                     +{money(finishFee)}
                                                 </div>
                                             </div>
 
-                                            <div className="rounded-lg bg-white p-2.5 border border-[#D8C7AF]/60">
-                                                <div className="text-[10px] text-[#795C43] uppercase tracking-wider">
+                                            <div className="rounded-lg bg-white dark:bg-[#181B19] p-2.5 border border-[#E5E0D8]/80 dark:border-[#2A2F2C]">
+                                                <div className="text-[10px] text-[#1B4332] dark:text-[#D4AF37] uppercase tracking-wider">
                                                     Dimensional Scale
                                                 </div>
-                                                <div className="font-semibold text-[#35291F] truncate">
+                                                <div className="font-semibold text-[#161614] dark:text-[#F4F4F0] truncate">
                                                     {length}cm Span
                                                 </div>
-                                                <div className="mt-1 font-mono font-bold text-[#795C43]">
+                                                <div className="mt-1 font-mono font-bold text-[#1B4332] dark:text-[#D4AF37]">
                                                     +{money(dimensionFee)}
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center justify-between rounded-lg bg-[#35291F] p-3 text-white text-xs">
+                                        <div className="flex items-center justify-between rounded-lg bg-[#12211A] dark:bg-[#16261E] p-3 text-white text-xs">
                                             <span className="font-medium">
                                                 Total Customization Surcharge:
                                             </span>
-                                            <span className="font-mono text-base font-bold text-[#D8C7AF]">
+                                            <span className="font-mono text-base font-bold text-[#B68D40] dark:text-[#D4AF37]">
                                                 {money(calculatedCustomizationFee)}
                                             </span>
                                         </div>
                                     </div>
 
                                     {/* DEPOSIT SELECTION & VERIFICATION */}
-                                    <div className="pt-2 border-t border-[#D8C7AF]/50 space-y-3">
+                                    <div className="pt-2 border-t border-[#E5E0D8]/70 dark:border-[#2A2F2C] space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <Label htmlFor="deposit_paid" className="text-xs font-semibold uppercase tracking-wider text-[#35291F]">
+                                            <Label htmlFor="deposit_paid" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
                                                 Initial Deposit to Tender (₱)
                                             </Label>
-                                            <span className="text-[11px] font-semibold text-[#795C43]">
+                                            <span className="text-[11px] font-semibold text-[#1B4332] dark:text-[#D4AF37]">
                                                 Required: 40% ({money(minRequiredDeposit)})
                                             </span>
                                         </div>
@@ -638,13 +638,13 @@ export default function CustomerCustomize({
                                                 step="100"
                                                 value={data.deposit_paid}
                                                 onChange={(e) => setData('deposit_paid', e.target.value)}
-                                                className="border-[#D8C7AF] focus-visible:ring-[#795C43]"
+                                                className="border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
                                             />
                                             <Button
                                                 type="button"
                                                 variant="outline"
                                                 onClick={setDepositToMin}
-                                                className="shrink-0 border-[#D8C7AF] text-xs font-semibold text-[#795C43] hover:bg-[#F4F0E8]"
+                                                className="shrink-0 border-[#E5E0D8] dark:border-[#2A2F2C] text-xs font-semibold text-[#1B4332] dark:text-[#D4AF37] hover:bg-[#EAE5DC] dark:hover:bg-[#262B27]"
                                             >
                                                 Min 40% ({money(minRequiredDeposit)})
                                             </Button>
@@ -652,7 +652,7 @@ export default function CustomerCustomize({
                                                 type="button"
                                                 variant="outline"
                                                 onClick={setDepositToFull}
-                                                className="shrink-0 border-[#D8C7AF] text-xs font-semibold text-[#795C43] hover:bg-[#F4F0E8]"
+                                                className="shrink-0 border-[#E5E0D8] dark:border-[#2A2F2C] text-xs font-semibold text-[#1B4332] dark:text-[#D4AF37] hover:bg-[#EAE5DC] dark:hover:bg-[#262B27]"
                                             >
                                                 Full 100%
                                             </Button>
@@ -684,19 +684,19 @@ export default function CustomerCustomize({
                             {/* ----------------------------------------------------- */}
                             {/* STEP 5: CONTACT INFORMATION                           */}
                             {/* ----------------------------------------------------- */}
-                            <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                            <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                                 <div className="flex items-center gap-2 mb-4">
-                                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#795C43] text-white text-xs font-bold">
+                                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white text-xs font-bold">
                                         5
                                     </div>
-                                    <h2 className="font-serif text-lg font-bold text-[#35291F]">
+                                    <h2 className="font-serif text-lg font-bold text-[#161614] dark:text-[#F4F4F0]">
                                         Customer Identity & Notifications
                                     </h2>
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <Label htmlFor="client_name" className="text-xs font-semibold uppercase tracking-wider text-[#35291F]">
+                                        <Label htmlFor="client_name" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
                                             Client Full Name
                                         </Label>
                                         <Input
@@ -705,13 +705,13 @@ export default function CustomerCustomize({
                                             required
                                             value={data.client_name}
                                             onChange={(e) => setData('client_name', e.target.value)}
-                                            className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
+                                            className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
                                         />
                                         <InputError message={errors.client_name} className="mt-1" />
                                     </div>
 
                                     <div>
-                                        <Label htmlFor="contact_email" className="text-xs font-semibold uppercase tracking-wider text-[#35291F]">
+                                        <Label htmlFor="contact_email" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
                                             Contact Email (For Live Tracking)
                                         </Label>
                                         <Input
@@ -720,7 +720,7 @@ export default function CustomerCustomize({
                                             required
                                             value={data.contact_email}
                                             onChange={(e) => setData('contact_email', e.target.value)}
-                                            className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
+                                            className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
                                         />
                                         <InputError message={errors.contact_email} className="mt-1" />
                                     </div>
@@ -732,35 +732,35 @@ export default function CustomerCustomize({
                         {/* RIGHT: LIVE ORDER SUMMARY & SUBMISSION CARD               */}
                         {/* ========================================================= */}
                         <div className="space-y-6 lg:sticky lg:top-6">
-                            <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-md space-y-5">
+                            <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-md space-y-5">
                                 <div>
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#795C43]">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                         Real-Time Order Summary
                                     </span>
-                                    <h3 className="font-serif text-xl font-bold text-[#35291F]">
+                                    <h3 className="font-serif text-xl font-bold text-[#161614] dark:text-[#F4F4F0]">
                                         Custom Order Quotation
                                     </h3>
                                 </div>
 
                                 {/* Selected Specifications Summary */}
-                                <div className="space-y-3 rounded-xl bg-[#F4F0E8] p-4 text-xs border border-[#D8C7AF]/60">
-                                    <div className="flex justify-between items-center pb-2 border-b border-[#D8C7AF]/40">
-                                        <span className="text-[#795C43]">Model:</span>
-                                        <span className="font-bold text-[#35291F] text-right truncate max-w-[160px]">
+                                <div className="space-y-3 rounded-xl bg-[#FAF9F6] dark:bg-[#0F1110] p-4 text-xs border border-[#E5E0D8]/80 dark:border-[#2A2F2C]">
+                                    <div className="flex justify-between items-center pb-2 border-b border-[#E5E0D8]/60 dark:border-[#2A2F2C]">
+                                        <span className="text-[#1B4332] dark:text-[#D4AF37]">Model:</span>
+                                        <span className="font-bold text-[#161614] dark:text-[#F4F4F0] text-right truncate max-w-[160px]">
                                             {selectedModel?.name || 'None selected'}
                                         </span>
                                     </div>
 
-                                    <div className="flex justify-between items-center pb-2 border-b border-[#D8C7AF]/40">
-                                        <span className="text-[#795C43]">Timber:</span>
-                                        <span className="font-semibold text-[#35291F] text-right truncate max-w-[160px]">
+                                    <div className="flex justify-between items-center pb-2 border-b border-[#E5E0D8]/60 dark:border-[#2A2F2C]">
+                                        <span className="text-[#1B4332] dark:text-[#D4AF37]">Timber:</span>
+                                        <span className="font-semibold text-[#161614] dark:text-[#F4F4F0] text-right truncate max-w-[160px]">
                                             {selectedWood?.name || 'Standard'}
                                         </span>
                                     </div>
 
-                                    <div className="flex justify-between items-center pb-2 border-b border-[#D8C7AF]/40">
-                                        <span className="text-[#795C43]">Finish Tone:</span>
-                                        <span className="font-semibold text-[#35291F] text-right flex items-center gap-1.5">
+                                    <div className="flex justify-between items-center pb-2 border-b border-[#E5E0D8]/60 dark:border-[#2A2F2C]">
+                                        <span className="text-[#1B4332] dark:text-[#D4AF37]">Finish Tone:</span>
+                                        <span className="font-semibold text-[#161614] dark:text-[#F4F4F0] text-right flex items-center gap-1.5">
                                             <span
                                                 className="h-3 w-3 rounded-full border border-black/20"
                                                 style={{ backgroundColor: getToneColor(selectedFinish?.color_name || '') }}
@@ -770,49 +770,49 @@ export default function CustomerCustomize({
                                     </div>
 
                                     <div className="flex justify-between items-start">
-                                        <span className="text-[#795C43]">Dimensions:</span>
-                                        <span className="font-mono text-[11px] text-[#35291F] text-right max-w-[160px]">
+                                        <span className="text-[#1B4332] dark:text-[#D4AF37]">Dimensions:</span>
+                                        <span className="font-mono text-[11px] text-[#161614] dark:text-[#F4F4F0] text-right max-w-[160px]">
                                             {length} × {width} × {height} cm
                                         </span>
                                     </div>
                                 </div>
 
                                 {/* Price Ledger Breakdown */}
-                                <div className="space-y-2.5 pt-2 text-sm border-t border-[#D8C7AF]">
-                                    <div className="flex justify-between text-[#795C43]">
+                                <div className="space-y-2.5 pt-2 text-sm border-t border-[#E5E0D8] dark:border-[#2A2F2C]">
+                                    <div className="flex justify-between text-[#1B4332] dark:text-[#D4AF37]">
                                         <span>Base Model Cost:</span>
-                                        <span className="font-mono font-medium text-[#35291F]">
+                                        <span className="font-mono font-medium text-[#161614] dark:text-[#F4F4F0]">
                                             {money(baseCost)}
                                         </span>
                                     </div>
 
-                                    <div className="flex justify-between text-[#795C43]">
+                                    <div className="flex justify-between text-[#1B4332] dark:text-[#D4AF37]">
                                         <span className="flex items-center gap-1">
                                             Customization Fee:
-                                            <Lock className="h-3 w-3 text-[#795C43]" />
+                                            <Lock className="h-3 w-3 text-[#1B4332] dark:text-[#D4AF37]" />
                                         </span>
-                                        <span className="font-mono font-medium text-[#795C43]">
+                                        <span className="font-mono font-medium text-[#1B4332] dark:text-[#D4AF37]">
                                             +{money(calculatedCustomizationFee)}
                                         </span>
                                     </div>
 
-                                    <div className="flex justify-between items-center pt-3 border-t border-[#D8C7AF] text-base font-bold text-[#35291F]">
+                                    <div className="flex justify-between items-center pt-3 border-t border-[#E5E0D8] dark:border-[#2A2F2C] text-base font-bold text-[#161614] dark:text-[#F4F4F0]">
                                         <span className="font-serif">Total Order Price:</span>
-                                        <span className="font-mono text-xl text-[#35291F]">
+                                        <span className="font-mono text-xl text-[#161614] dark:text-[#F4F4F0]">
                                             {money(totalPrice)}
                                         </span>
                                     </div>
 
-                                    <div className="rounded-lg bg-[#D8C7AF]/30 p-2.5 text-xs text-[#795C43] space-y-1">
+                                    <div className="rounded-lg bg-[#1B4332]/5 dark:bg-[#D4AF37]/10 p-2.5 text-xs text-[#1B4332] dark:text-[#D4AF37] space-y-1">
                                         <div className="flex justify-between font-semibold">
                                             <span>40% Required Deposit:</span>
-                                            <span className="font-mono text-[#35291F]">
+                                            <span className="font-mono text-[#161614] dark:text-[#F4F4F0]">
                                                 {money(minRequiredDeposit)}
                                             </span>
                                         </div>
                                         <div className="flex justify-between">
                                             <span>Initial Tender:</span>
-                                            <span className="font-mono font-bold text-[#35291F]">
+                                            <span className="font-mono font-bold text-[#161614] dark:text-[#F4F4F0]">
                                                 {money(currentDeposit)}
                                             </span>
                                         </div>
@@ -822,13 +822,13 @@ export default function CustomerCustomize({
                                 <Button
                                     type="submit"
                                     disabled={processing}
-                                    className="w-full bg-[#795C43] hover:bg-[#35291F] text-white py-3 text-sm font-semibold transition shadow-md"
+                                    className="w-full bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#12211A] dark:bg-[#16261E] text-white py-3 text-sm font-semibold transition shadow-md"
                                 >
                                     {processing && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
                                     Submit Bespoke Order
                                 </Button>
 
-                                <div className="text-[11px] text-[#795C43]/80 space-y-1 text-center">
+                                <div className="text-[11px] text-[#1B4332] dark:text-[#D4AF37]/80 space-y-1 text-center">
                                     <p className="flex items-center justify-center gap-1 text-[#71806A] font-semibold">
                                         <ShieldCheck className="h-3.5 w-3.5" />
                                         40% Minimum Deposit Manufacturing Policy

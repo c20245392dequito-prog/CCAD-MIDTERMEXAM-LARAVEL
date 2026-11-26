@@ -80,14 +80,59 @@ class CustomerPortalController extends Controller
 
     public function storeOrder(StoreCustomOrderRequest $request): RedirectResponse
     {
+        $data = $request->validated();
+
+        // Enforce server-side calculation of customization fee & initial Pending status
+        unset($data['customization_fee']);
+        $data['manufacturing_status'] = 'Pending';
+
         $order = $this->service->createOrder(
-            $request->validated(),
+            $data,
             Auth::id()
         );
 
         return redirect()
             ->route('customer.orders.track', $order->id)
             ->with('success', "Order #{$order->id} placed successfully! Please check your order details and deposit requirement.");
+    }
+
+    public function cancelOrder(CustomOrder $customOrder): RedirectResponse
+    {
+        $user = Auth::user();
+        if ($customOrder->user_id !== $user->id && strtolower(trim($customOrder->contact_email)) !== strtolower(trim($user->email))) {
+            abort(403, 'Unauthorized access to this custom order.');
+        }
+
+        if ($customOrder->manufacturing_status !== 'Pending') {
+            return back()->with('error', 'Only Pending orders can be cancelled.');
+        }
+
+        $customOrder->update(['manufacturing_status' => 'Cancelled']);
+
+        return back()->with('success', "Order #{$customOrder->id} has been cancelled.");
+    }
+
+    public function updateDeposit(Request $request, CustomOrder $customOrder): RedirectResponse
+    {
+        $user = Auth::user();
+        if ($customOrder->user_id !== $user->id && strtolower(trim($customOrder->contact_email)) !== strtolower(trim($user->email))) {
+            abort(403, 'Unauthorized access to this custom order.');
+        }
+
+        if ($customOrder->manufacturing_status !== 'Pending') {
+            return back()->with('error', 'Deposit can only be updated while the order is Pending.');
+        }
+
+        $validated = $request->validate([
+            'deposit_paid' => 'required|numeric|min:0|max:' . (float) $customOrder->total_price,
+        ]);
+
+        $customOrder->update([
+            'deposit_paid' => $validated['deposit_paid'],
+            'deposit_verified' => false,
+        ]);
+
+        return back()->with('success', "Updated deposit tender for Order #{$customOrder->id} to ₱" . number_format((float) $validated['deposit_paid'], 2) . ". Awaiting administrator verification.");
     }
 
     public function myOrders(): Response

@@ -251,9 +251,41 @@ class WoodcraftWorkflowTest extends TestCase
         $this->assertEquals('customer@example.com', $order->contact_email);
         $this->assertEquals('Length 200cm x Width 100cm', $order->custom_dimensions);
         $this->assertEquals('10000.00', $order->base_cost);
-        $this->assertEquals('12000.00', $order->total_price);
+        $this->assertEquals('2500.00', $order->customization_fee);
+        $this->assertEquals('12500.00', $order->total_price);
         $this->assertEquals('Pending', $order->manufacturing_status);
         $response->assertRedirect(route('customer.orders.track', $order->id));
+    }
+
+    public function test_customer_can_cancel_pending_order_and_update_deposit(): void
+    {
+        $this->actingAs($this->customer);
+
+        $order = CustomOrder::create([
+            'user_id' => $this->customer->id,
+            'client_name' => 'Maria Customer',
+            'contact_email' => 'customer@example.com',
+            'furniture_model_id' => $this->model->id,
+            'wood_type_id' => $this->wood->id,
+            'finish_id' => $this->finish->id,
+            'custom_dimensions' => 'Length 150cm x Width 90cm',
+            'base_cost' => 10000,
+            'customization_fee' => 1300,
+            'deposit_paid' => 1000,
+            'total_price' => 11300,
+            'manufacturing_status' => 'Pending',
+        ]);
+
+        // Update deposit
+        $this->patch("/customer/orders/{$order->id}/deposit", [
+            'deposit_paid' => 5000,
+        ])->assertSessionHas('success');
+        $this->assertEquals('5000.00', $order->fresh()->deposit_paid);
+
+        // Cancel pending order
+        $this->patch("/customer/orders/{$order->id}/cancel")
+            ->assertSessionHas('success');
+        $this->assertEquals('Cancelled', $order->fresh()->manufacturing_status);
     }
 
     public function test_in_production_status_rejected_when_deposit_below_40_percent(): void

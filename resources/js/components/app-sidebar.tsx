@@ -112,7 +112,7 @@ export function AppSidebar() {
     ];
 
     return (
-        <Sidebar collapsible="icon" variant="inset" className="border-r border-[#D8C7AF]/30">
+        <Sidebar collapsible="icon" variant="inset" className="border-r border-sidebar-border">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
@@ -126,7 +126,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#795C43]">
+                <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                     {role === 'admin'
                         ? 'Administrator'
                         : role === 'staff'

@@ -77,32 +77,32 @@ export default function CustomerDashboard({
         >
             <Head title="Customer Dashboard — WOODCRAFT" />
 
-            <div className="min-h-screen bg-[#F4F0E8] p-4 sm:p-6 lg:p-8">
+            <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0F1110] p-4 sm:p-6 lg:p-8">
                 <div className="mx-auto max-w-7xl space-y-8">
                     {/* Welcome Banner */}
-                    <div className="relative overflow-hidden rounded-2xl bg-[#35291F] p-8 text-[#F4F0E8] shadow-md">
+                    <div className="relative overflow-hidden rounded-2xl bg-[#12211A] dark:bg-[#16261E] p-8 text-[#F4F0E8] shadow-md">
                         <div className="relative z-10 max-w-2xl">
-                            <span className="inline-block rounded-full bg-[#795C43]/60 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#D8C7AF]">
+                            <span className="inline-block rounded-full bg-[#1B4332] dark:bg-[#2D6A4F]/60 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#B68D40] dark:text-[#D4AF37]">
                                 WOODCRAFT Bespoke Experience
                             </span>
                             <h1 className="mt-3 font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F0E8]">
                                 Welcome to Your Furniture Studio
                             </h1>
-                            <p className="mt-2 text-sm sm:text-base text-[#D8C7AF]/80 leading-relaxed">
+                            <p className="mt-2 text-sm sm:text-base text-[#B68D40] dark:text-[#D4AF37]/80 leading-relaxed">
                                 Customize handcrafted solid wood furniture, submit precise dimension requirements, and watch your orders transition through our active workshop.
                             </p>
 
                             <div className="mt-6 flex flex-wrap gap-3">
                                 <Link
                                     href="/customer/customize"
-                                    className="inline-flex items-center gap-2 rounded-xl bg-[#795C43] px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#8e6d4f] transition"
+                                    className="inline-flex items-center gap-2 rounded-xl bg-[#1B4332] dark:bg-[#2D6A4F] px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#8e6d4f] transition"
                                 >
                                     <Sparkles className="h-4 w-4" />
                                     Customize Furniture
                                 </Link>
                                 <Link
                                     href="/customer/furniture"
-                                    className="inline-flex items-center gap-2 rounded-xl border border-[#D8C7AF]/40 bg-[#35291F]/50 px-5 py-2.5 text-sm font-semibold text-[#D8C7AF] hover:bg-[#35291F] hover:text-white transition"
+                                    className="inline-flex items-center gap-2 rounded-xl border border-[#E5E0D8]/60 dark:border-[#2A2F2C] bg-[#12211A] dark:bg-[#16261E]/50 px-5 py-2.5 text-sm font-semibold text-[#B68D40] dark:text-[#D4AF37] hover:bg-[#12211A] dark:bg-[#16261E] hover:text-white transition"
                                 >
                                     <Armchair className="h-4 w-4" />
                                     Browse Catalog
@@ -118,71 +118,71 @@ export default function CustomerDashboard({
 
                     {/* Quick Metric Cards */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Total Orders
                                 </span>
-                                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F4F0E8] text-[#795C43]">
+                                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FAF9F6] dark:bg-[#0F1110] text-[#1B4332] dark:text-[#D4AF37]">
                                     <Plus className="h-5 w-5" />
                                 </div>
                             </div>
-                            <p className="mt-3 text-3xl font-bold text-[#35291F]">{totalOrders}</p>
-                            <p className="mt-1 text-xs text-[#795C43]">Placed under your account</p>
+                            <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{totalOrders}</p>
+                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Placed under your account</p>
                         </div>
 
-                        <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Pending Review
                                 </span>
                                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
                                     <Clock className="h-5 w-5" />
                                 </div>
                             </div>
-                            <p className="mt-3 text-3xl font-bold text-[#35291F]">{pendingOrders}</p>
-                            <p className="mt-1 text-xs text-[#795C43]">Awaiting deposit verification</p>
+                            <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{pendingOrders}</p>
+                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Awaiting deposit verification</p>
                         </div>
 
-                        <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     In Production
                                 </span>
                                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
                                     <Hammer className="h-5 w-5" />
                                 </div>
                             </div>
-                            <p className="mt-3 text-3xl font-bold text-[#35291F]">{productionOrders}</p>
-                            <p className="mt-1 text-xs text-[#795C43]">Active in workshop</p>
+                            <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{productionOrders}</p>
+                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Active in workshop</p>
                         </div>
 
-                        <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Completed
                                 </span>
                                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                                     <CheckCircle2 className="h-5 w-5" />
                                 </div>
                             </div>
-                            <p className="mt-3 text-3xl font-bold text-[#35291F]">{completedOrders}</p>
-                            <p className="mt-1 text-xs text-[#795C43]">Ready or delivered</p>
+                            <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{completedOrders}</p>
+                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Ready or delivered</p>
                         </div>
                     </div>
 
                     {/* Recent Orders Section */}
-                    <div className="rounded-2xl border border-[#D8C7AF] bg-white shadow-sm overflow-hidden">
-                        <div className="flex items-center justify-between border-b border-[#D8C7AF]/60 p-6">
+                    <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] shadow-sm overflow-hidden">
+                        <div className="flex items-center justify-between border-b border-[#E5E0D8]/80 dark:border-[#2A2F2C] p-6">
                             <div>
-                                <h2 className="font-serif text-xl font-bold text-[#35291F]">Your Recent Orders</h2>
-                                <p className="text-xs text-[#795C43] mt-0.5">
+                                <h2 className="font-serif text-xl font-bold text-[#161614] dark:text-[#F4F4F0]">Your Recent Orders</h2>
+                                <p className="text-xs text-[#1B4332] dark:text-[#D4AF37] mt-0.5">
                                     Real-time progress and manufacturing status
                                 </p>
                             </div>
                             <Link
                                 href="/customer/orders"
-                                className="inline-flex items-center gap-1 text-sm font-semibold text-[#795C43] hover:text-[#35291F]"
+                                className="inline-flex items-center gap-1 text-sm font-semibold text-[#1B4332] dark:text-[#D4AF37] hover:text-[#161614] dark:text-[#F4F4F0]"
                             >
                                 View All Orders
                                 <ArrowRight className="h-4 w-4" />
@@ -191,14 +191,14 @@ export default function CustomerDashboard({
 
                         {recentOrders.length === 0 ? (
                             <div className="p-12 text-center">
-                                <Armchair className="mx-auto h-12 w-12 text-[#D8C7AF]" />
-                                <h3 className="mt-3 font-semibold text-[#35291F]">No custom orders placed yet</h3>
-                                <p className="mt-1 text-sm text-[#795C43]">
+                                <Armchair className="mx-auto h-12 w-12 text-[#B68D40] dark:text-[#D4AF37]" />
+                                <h3 className="mt-3 font-semibold text-[#161614] dark:text-[#F4F4F0]">No custom orders placed yet</h3>
+                                <p className="mt-1 text-sm text-[#1B4332] dark:text-[#D4AF37]">
                                     Select a furniture model from our catalog and customize it to your exact specifications.
                                 </p>
                                 <Link
                                     href="/customer/customize"
-                                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#795C43] px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#35291F] transition"
+                                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#1B4332] dark:bg-[#2D6A4F] px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#12211A] dark:bg-[#16261E] transition"
                                 >
                                     <Sparkles className="h-4 w-4" />
                                     Configure an Order
@@ -207,7 +207,7 @@ export default function CustomerDashboard({
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
-                                    <thead className="bg-[#F4F0E8]/60 text-xs uppercase tracking-wider text-[#795C43]">
+                                    <thead className="bg-[#F2EFE9]/60 dark:bg-[#1E221F]/80 text-xs uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                         <tr>
                                             <th className="px-6 py-4">Order ID</th>
                                             <th className="px-6 py-4">Furniture Model</th>
@@ -218,19 +218,19 @@ export default function CustomerDashboard({
                                             <th className="px-6 py-4 text-right">Action</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-[#D8C7AF]/40">
+                                    <tbody className="divide-y divide-[#E5E0D8]/70 dark:divide-[#2A2F2C]">
                                         {recentOrders.map((order) => (
-                                            <tr key={order.id} className="hover:bg-[#F4F0E8]/30 transition">
-                                                <td className="px-6 py-4 font-mono font-bold text-[#35291F]">
+                                            <tr key={order.id} className="hover:bg-[#F2EFE9]/30 dark:bg-[#1E221F]/30 transition">
+                                                <td className="px-6 py-4 font-mono font-bold text-[#161614] dark:text-[#F4F4F0]">
                                                     #{order.id}
                                                 </td>
-                                                <td className="px-6 py-4 font-semibold text-[#35291F]">
+                                                <td className="px-6 py-4 font-semibold text-[#161614] dark:text-[#F4F4F0]">
                                                     {order.furniture_model?.name ?? 'Bespoke Model'}
                                                 </td>
-                                                <td className="px-6 py-4 text-[#795C43]">
+                                                <td className="px-6 py-4 text-[#1B4332] dark:text-[#D4AF37]">
                                                     {order.wood_type?.name ?? 'Standard'} &bull; {order.finish?.color_name ?? 'Natural'}
                                                 </td>
-                                                <td className="px-6 py-4 font-semibold text-[#35291F]">
+                                                <td className="px-6 py-4 font-semibold text-[#161614] dark:text-[#F4F4F0]">
                                                     {money(order.total_price)}
                                                 </td>
                                                 <td className="px-6 py-4">
@@ -253,7 +253,7 @@ export default function CustomerDashboard({
                                                 <td className="px-6 py-4 text-right">
                                                     <Link
                                                         href={`/customer/orders/${order.id}/track`}
-                                                        className="inline-flex items-center gap-1 rounded-lg border border-[#D8C7AF] bg-white px-3 py-1.5 text-xs font-semibold text-[#795C43] hover:border-[#795C43] hover:bg-[#F4F0E8] transition"
+                                                        className="inline-flex items-center gap-1 rounded-lg border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] px-3 py-1.5 text-xs font-semibold text-[#1B4332] dark:text-[#D4AF37] hover:border-[#1B4332] dark:border-[#34A874] hover:bg-[#EAE5DC] dark:hover:bg-[#262B27] transition"
                                                     >
                                                         <Eye className="h-3.5 w-3.5" />
                                                         Track
@@ -271,12 +271,12 @@ export default function CustomerDashboard({
                     <div>
                         <div className="mb-4 flex items-center justify-between">
                             <div>
-                                <h2 className="font-serif text-xl font-bold text-[#35291F]">Featured Collection</h2>
-                                <p className="text-xs text-[#795C43]">Handcrafted models ready for customized dimensions</p>
+                                <h2 className="font-serif text-xl font-bold text-[#161614] dark:text-[#F4F4F0]">Featured Collection</h2>
+                                <p className="text-xs text-[#1B4332] dark:text-[#D4AF37]">Handcrafted models ready for customized dimensions</p>
                             </div>
                             <Link
                                 href="/customer/furniture"
-                                className="text-sm font-semibold text-[#795C43] hover:text-[#35291F]"
+                                className="text-sm font-semibold text-[#1B4332] dark:text-[#D4AF37] hover:text-[#161614] dark:text-[#F4F4F0]"
                             >
                                 Explore Entire Catalog &rarr;
                             </Link>
@@ -286,26 +286,26 @@ export default function CustomerDashboard({
                             {featuredModels.map((model) => (
                                 <div
                                     key={model.id}
-                                    className="flex flex-col justify-between rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm hover:shadow-md transition"
+                                    className="flex flex-col justify-between rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:shadow-md transition"
                                 >
                                     <div>
-                                        <div className="flex h-36 items-center justify-center rounded-xl bg-[#F4F0E8] text-[#795C43]">
+                                        <div className="flex h-36 items-center justify-center rounded-xl bg-[#FAF9F6] dark:bg-[#0F1110] text-[#1B4332] dark:text-[#D4AF37]">
                                             <Armchair className="h-16 w-16 opacity-70" />
                                         </div>
-                                        <h3 className="mt-4 font-serif text-lg font-bold text-[#35291F]">{model.name}</h3>
-                                        <p className="mt-1 text-xs text-[#795C43] line-clamp-2">
+                                        <h3 className="mt-4 font-serif text-lg font-bold text-[#161614] dark:text-[#F4F4F0]">{model.name}</h3>
+                                        <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37] line-clamp-2">
                                             {model.description || 'Premium solid wood craftsmanship built for longevity.'}
                                         </p>
                                     </div>
 
-                                    <div className="mt-6 flex items-center justify-between border-t border-[#D8C7AF]/40 pt-4">
+                                    <div className="mt-6 flex items-center justify-between border-t border-[#E5E0D8]/60 dark:border-[#2A2F2C] pt-4">
                                         <div>
-                                            <span className="text-[10px] uppercase tracking-wider text-[#795C43]">Base Cost</span>
-                                            <p className="text-base font-bold text-[#35291F]">{money(model.base_cost)}</p>
+                                            <span className="text-[10px] uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">Base Cost</span>
+                                            <p className="text-base font-bold text-[#161614] dark:text-[#F4F4F0]">{money(model.base_cost)}</p>
                                         </div>
                                         <Link
                                             href={`/customer/customize?model_id=${model.id}`}
-                                            className="rounded-xl bg-[#795C43] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#35291F] transition"
+                                            className="rounded-xl bg-[#1B4332] dark:bg-[#2D6A4F] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#12211A] dark:bg-[#16261E] transition"
                                         >
                                             Customize &rarr;
                                         </Link>

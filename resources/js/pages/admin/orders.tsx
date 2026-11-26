@@ -113,25 +113,25 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
         >
             <Head title="Order Management — WOODCRAFT Administrator" />
 
-            <div className="min-h-screen bg-[#F4F0E8] p-4 sm:p-6 lg:p-8 font-sans text-[#35291F]">
+            <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0F1110] p-4 sm:p-6 lg:p-8 font-sans text-[#161614] dark:text-[#F4F4F0]">
                 <div className="mx-auto max-w-7xl space-y-6">
                     {/* Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D8C7AF] pb-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E0D8] dark:border-[#2A2F2C] pb-6">
                         <div>
-                            <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                 Financial & Production Governance
                             </span>
-                            <h1 className="mt-1 font-serif text-3xl font-bold text-[#35291F]">
+                            <h1 className="mt-1 font-serif text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">
                                 All Customer Custom Orders
                             </h1>
-                            <p className="mt-1 text-sm text-[#795C43]">
+                            <p className="mt-1 text-sm text-[#1B4332] dark:text-[#D4AF37]">
                                 Verify client deposits (40% minimum gate), override manufacturing stages, and inspect timber specs.
                             </p>
                         </div>
                     </div>
 
                     {/* Controls: Search & Filters */}
-                    <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-white p-4 rounded-2xl border border-[#D8C7AF] shadow-sm">
+                    <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-white dark:bg-[#181B19] p-4 rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] shadow-sm">
                         {/* Status Filters */}
                         <div className="flex flex-wrap gap-2 w-full md:w-auto">
                             {statuses.map((st) => (
@@ -140,8 +140,8 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                     href={st === 'all' ? '/admin/orders' : `/admin/orders?status=${st}`}
                                     className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
                                         currentStatus === st
-                                            ? 'bg-[#795C43] text-white shadow'
-                                            : 'bg-[#F4F0E8] text-[#795C43] hover:bg-[#D8C7AF]/50'
+                                            ? 'bg-[#1B4332] dark:bg-[#2D6A4F] text-white shadow'
+                                            : 'bg-[#FAF9F6] dark:bg-[#0F1110] text-[#1B4332] dark:text-[#D4AF37] hover:bg-[#1B4332]/10 dark:bg-[#D4AF37]/20'
                                     }`}
                                 >
                                     {st === 'all' ? 'All Orders' : st}
@@ -155,24 +155,24 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search by client or email..."
-                                className="border-[#D8C7AF] text-xs"
+                                className="border-[#E5E0D8] dark:border-[#2A2F2C] text-xs"
                             />
-                            <Button type="submit" className="bg-[#795C43] hover:bg-[#35291F] text-white text-xs px-3">
+                            <Button type="submit" className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#12211A] dark:bg-[#16261E] text-white text-xs px-3">
                                 <Search className="h-3.5 w-3.5" />
                             </Button>
                         </form>
                     </div>
 
                     {/* Orders Table */}
-                    <div className="overflow-hidden rounded-2xl border border-[#D8C7AF] bg-white shadow-sm">
+                    <div className="overflow-hidden rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] shadow-sm">
                         {orders.data.length === 0 ? (
-                            <div className="p-12 text-center text-[#795C43]">
+                            <div className="p-12 text-center text-[#1B4332] dark:text-[#D4AF37]">
                                 No customer orders match your query.
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
-                                    <thead className="bg-[#F4F0E8]/70 text-xs uppercase tracking-wider text-[#795C43]">
+                                    <thead className="bg-[#F2EFE9]/80 dark:bg-[#1E221F] text-xs uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                         <tr>
                                             <th className="px-6 py-4">ID</th>
                                             <th className="px-6 py-4">Client</th>
@@ -183,7 +183,7 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                             <th className="px-6 py-4 text-right">Admin Actions</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-[#D8C7AF]/40">
+                                    <tbody className="divide-y divide-[#E5E0D8]/70 dark:divide-[#2A2F2C]">
                                         {orders.data.map((order) => {
                                             const total = Number(order.total_price);
                                             const deposit = Number(order.deposit_paid);
@@ -191,27 +191,27 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                             const qualifies = deposit >= minDeposit;
 
                                             return (
-                                                <tr key={order.id} className="hover:bg-[#F4F0E8]/30 transition">
-                                                    <td className="px-6 py-4 font-mono font-bold text-[#35291F]">#{order.id}</td>
+                                                <tr key={order.id} className="hover:bg-[#F2EFE9]/30 dark:bg-[#1E221F]/30 transition">
+                                                    <td className="px-6 py-4 font-mono font-bold text-[#161614] dark:text-[#F4F4F0]">#{order.id}</td>
                                                     <td className="px-6 py-4">
-                                                        <div className="font-semibold text-[#35291F]">{order.client_name}</div>
-                                                        <div className="text-xs text-[#795C43]">{order.contact_email}</div>
+                                                        <div className="font-semibold text-[#161614] dark:text-[#F4F4F0]">{order.client_name}</div>
+                                                        <div className="text-xs text-[#1B4332] dark:text-[#D4AF37]">{order.contact_email}</div>
                                                     </td>
                                                     <td className="px-6 py-4 text-xs">
-                                                        <div className="font-bold text-[#35291F]">{order.furniture_model?.name}</div>
-                                                        <div className="text-[#795C43]">
+                                                        <div className="font-bold text-[#161614] dark:text-[#F4F4F0]">{order.furniture_model?.name}</div>
+                                                        <div className="text-[#1B4332] dark:text-[#D4AF37]">
                                                             {order.wood_type?.name} &bull; {order.finish?.color_name}
                                                         </div>
-                                                        <div className="font-mono text-[11px] text-[#35291F] mt-0.5">
+                                                        <div className="font-mono text-[11px] text-[#161614] dark:text-[#F4F4F0] mt-0.5">
                                                             {order.custom_dimensions}
                                                         </div>
                                                     </td>
-                                                    <td className="px-6 py-4 font-mono font-bold text-[#35291F]">
+                                                    <td className="px-6 py-4 font-mono font-bold text-[#161614] dark:text-[#F4F4F0]">
                                                         {money(order.total_price)}
                                                     </td>
                                                     <td className="px-6 py-4 text-xs">
                                                         <div>Paid: <span className="font-bold">{money(deposit)}</span></div>
-                                                        <div className="text-[10px] text-[#795C43]">40% Min: {money(minDeposit)}</div>
+                                                        <div className="text-[10px] text-[#1B4332] dark:text-[#D4AF37]">40% Min: {money(minDeposit)}</div>
                                                         {order.deposit_verified ? (
                                                             <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold mt-0.5">
                                                                 <CheckCircle2 className="h-3 w-3" /> Verified
@@ -230,7 +230,7 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                                     <td className="px-6 py-4 text-right space-x-2">
                                                         <Button
                                                             onClick={() => openDepositModal(order)}
-                                                            className="bg-[#795C43] hover:bg-[#35291F] text-white text-xs py-1 px-2.5 rounded-lg"
+                                                            className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#12211A] dark:bg-[#16261E] text-white text-xs py-1 px-2.5 rounded-lg"
                                                         >
                                                             <DollarSign className="h-3.5 w-3.5 mr-1" />
                                                             Verify Deposit
@@ -270,34 +270,34 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
             {/* Deposit Verification Modal Dialog */}
             {verifyingOrder && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-[#D8C7AF]">
-                        <div className="flex items-center justify-between border-b border-[#D8C7AF] pb-3">
+                    <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#181B19] p-6 shadow-2xl border border-[#E5E0D8] dark:border-[#2A2F2C]">
+                        <div className="flex items-center justify-between border-b border-[#E5E0D8] dark:border-[#2A2F2C] pb-3">
                             <div className="flex items-center gap-2">
-                                <ShieldCheck className="h-5 w-5 text-[#795C43]" />
-                                <h3 className="font-serif font-bold text-lg text-[#35291F]">
+                                <ShieldCheck className="h-5 w-5 text-[#1B4332] dark:text-[#D4AF37]" />
+                                <h3 className="font-serif font-bold text-lg text-[#161614] dark:text-[#F4F4F0]">
                                     Verify Customer Deposit
                                 </h3>
                             </div>
                             <button
                                 onClick={() => setVerifyingOrder(null)}
-                                className="text-[#795C43] hover:text-[#35291F]"
+                                className="text-[#1B4332] dark:text-[#D4AF37] hover:text-[#161614] dark:text-[#F4F4F0]"
                             >
                                 <X className="h-5 w-5" />
                             </button>
                         </div>
 
                         <form onSubmit={submitDepositVerification} className="mt-4 space-y-4">
-                            <div className="rounded-xl bg-[#F4F0E8] p-3 text-xs space-y-1">
+                            <div className="rounded-xl bg-[#FAF9F6] dark:bg-[#0F1110] p-3 text-xs space-y-1">
                                 <div><span className="font-semibold">Order:</span> #{verifyingOrder.id} &bull; {verifyingOrder.furniture_model?.name}</div>
                                 <div><span className="font-semibold">Client:</span> {verifyingOrder.client_name}</div>
                                 <div><span className="font-semibold">Total Contract Price:</span> {money(verifyingOrder.total_price)}</div>
-                                <div className="text-[#795C43] font-bold">
+                                <div className="text-[#1B4332] dark:text-[#D4AF37] font-bold">
                                     Required 40% Minimum Deposit: {money(Number(verifyingOrder.total_price) * 0.40)}
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold uppercase tracking-wider text-[#35291F] mb-1">
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0] mb-1">
                                     Verified Deposit Amount (₱)
                                 </label>
                                 <Input
@@ -307,7 +307,7 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                     required
                                     value={depositAmount}
                                     onChange={(e) => setDepositAmount(e.target.value)}
-                                    className="border-[#D8C7AF]"
+                                    className="border-[#E5E0D8] dark:border-[#2A2F2C]"
                                 />
                             </div>
 
@@ -316,13 +316,13 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                     type="button"
                                     variant="outline"
                                     onClick={() => setVerifyingOrder(null)}
-                                    className="border-[#D8C7AF] text-[#795C43]"
+                                    className="border-[#E5E0D8] dark:border-[#2A2F2C] text-[#1B4332] dark:text-[#D4AF37]"
                                 >
                                     Cancel
                                 </Button>
                                 <Button
                                     type="submit"
-                                    className="bg-[#795C43] hover:bg-[#35291F] text-white"
+                                    className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#12211A] dark:bg-[#16261E] text-white"
                                 >
                                     Confirm & Mark Verified
                                 </Button>

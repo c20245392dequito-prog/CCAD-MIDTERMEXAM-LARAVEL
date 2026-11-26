@@ -126,7 +126,7 @@ export default function Dashboard({
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+                        <div className="rounded-2xl border border-stone-200 bg-white dark:bg-[#181B19] p-6 shadow-sm">
                             <h2 className="text-lg font-bold text-stone-900">
                                 Order Progress
                             </h2>
@@ -161,7 +161,7 @@ export default function Dashboard({
                     </div>
 
                     {/* Recent Orders */}
-                    <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+                    <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white dark:bg-[#181B19] shadow-sm">
                         <div className="border-b border-stone-200 p-6">
                             <h2 className="text-xl font-bold text-stone-900">
                                 Recent Custom Orders
@@ -253,7 +253,7 @@ function StatCard({
 }) {
     return (
         <div
-            className={`rounded-2xl border border-stone-200 border-l-4 ${color} bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md`}
+            className={`rounded-2xl border border-stone-200 border-l-4 ${color} bg-white dark:bg-[#181B19] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md`}
         >
             <div className="flex items-center justify-between">
                 <p className="text-sm font-medium text-stone-500">{title}</p>

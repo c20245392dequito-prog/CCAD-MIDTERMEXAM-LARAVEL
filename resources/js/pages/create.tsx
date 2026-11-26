@@ -49,7 +49,7 @@ export default function CreateCustomOrder({
             <Head title="Create Custom Order" />
 
             <div className="min-h-screen bg-gray-100 p-6">
-                <div className="mx-auto max-w-3xl rounded-xl bg-white p-6 shadow">
+                <div className="mx-auto max-w-3xl rounded-xl bg-white dark:bg-[#181B19] p-6 shadow">
                     <div className="mb-6 flex items-center justify-between">
                         <h1 className="text-2xl font-bold">
                             Create Custom Order

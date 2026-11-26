@@ -85,18 +85,18 @@ export default function AdminDashboard({
         >
             <Head title="Admin Dashboard — WOODCRAFT Management" />
 
-            <div className="min-h-screen bg-[#F4F0E8] p-4 sm:p-6 lg:p-8 font-sans text-[#35291F]">
+            <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0F1110] p-4 sm:p-6 lg:p-8 font-sans text-[#161614] dark:text-[#F4F4F0]">
                 <div className="mx-auto max-w-7xl space-y-8">
                     {/* Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D8C7AF] pb-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E0D8] dark:border-[#2A2F2C] pb-6">
                         <div>
-                            <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                 Executive Control Center
                             </span>
-                            <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-bold text-[#35291F]">
+                            <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-bold text-[#161614] dark:text-[#F4F4F0]">
                                 Administrator Overview
                             </h1>
-                            <p className="mt-1 text-sm text-[#795C43]">
+                            <p className="mt-1 text-sm text-[#1B4332] dark:text-[#D4AF37]">
                                 Real-time order metrics, deposit verification ledgers, and catalog governance.
                             </p>
                         </div>
@@ -104,14 +104,14 @@ export default function AdminDashboard({
                         <div className="flex flex-wrap gap-2">
                             <Link
                                 href="/admin/orders"
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#795C43] px-4 py-2 text-xs font-semibold text-white shadow hover:bg-[#35291F] transition"
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4332] dark:bg-[#2D6A4F] px-4 py-2 text-xs font-semibold text-white shadow hover:bg-[#12211A] dark:bg-[#16261E] transition"
                             >
                                 <Layers className="h-4 w-4" />
                                 All Orders
                             </Link>
                             <Link
                                 href="/admin/users"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8C7AF] bg-white px-4 py-2 text-xs font-semibold text-[#795C43] hover:bg-[#F4F0E8] transition"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] px-4 py-2 text-xs font-semibold text-[#1B4332] dark:text-[#D4AF37] hover:bg-[#EAE5DC] dark:hover:bg-[#262B27] transition"
                             >
                                 <Users className="h-4 w-4" />
                                 Manage Users
@@ -152,81 +152,81 @@ export default function AdminDashboard({
 
                     {/* Financial & Order Metric Cards */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="rounded-2xl border border-[#795C43]/40 bg-[#35291F] p-6 text-white shadow-md">
+                        <div className="rounded-2xl border border-[#1B4332]/30 dark:border-[#34A874]/40 bg-[#12211A] dark:bg-[#16261E] p-6 text-white shadow-md">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[#D8C7AF]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#B68D40] dark:text-[#D4AF37]">
                                     Total Contract Revenue
                                 </span>
-                                <DollarSign className="h-5 w-5 text-[#D8C7AF]" />
+                                <DollarSign className="h-5 w-5 text-[#B68D40] dark:text-[#D4AF37]" />
                             </div>
                             <p className="mt-3 font-mono text-3xl font-bold text-white">{money(totalRevenue)}</p>
-                            <p className="mt-1 text-xs text-[#D8C7AF]">Total gross value of custom orders</p>
+                            <p className="mt-1 text-xs text-[#B68D40] dark:text-[#D4AF37]">Total gross value of custom orders</p>
                         </div>
 
-                        <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Deposits Collected
                                 </span>
                                 <CheckCircle2 className="h-5 w-5 text-emerald-600" />
                             </div>
-                            <p className="mt-3 font-mono text-3xl font-bold text-[#35291F]">{money(totalDeposits)}</p>
-                            <p className="mt-1 text-xs text-[#795C43]">Recorded customer deposits</p>
+                            <p className="mt-3 font-mono text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{money(totalDeposits)}</p>
+                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Recorded customer deposits</p>
                         </div>
 
-                        <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Active In Workshop
                                 </span>
                                 <Hammer className="h-5 w-5 text-blue-600" />
                             </div>
-                            <p className="mt-3 text-3xl font-bold text-[#35291F]">{productionOrders}</p>
-                            <p className="mt-1 text-xs text-[#795C43]">Orders meeting 40% threshold</p>
+                            <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{productionOrders}</p>
+                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Orders meeting 40% threshold</p>
                         </div>
 
-                        <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm">
+                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[#795C43]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Pending Orders
                                 </span>
                                 <Clock className="h-5 w-5 text-amber-600" />
                             </div>
-                            <p className="mt-3 text-3xl font-bold text-[#35291F]">{pendingOrders}</p>
-                            <p className="mt-1 text-xs text-[#795C43]">Awaiting deposit approval</p>
+                            <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{pendingOrders}</p>
+                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Awaiting deposit approval</p>
                         </div>
                     </div>
 
                     {/* Operational Secondary Metrics */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        <div className="rounded-xl border border-[#D8C7AF] bg-white p-4">
-                            <span className="text-xs font-semibold uppercase text-[#795C43]">Completed Orders</span>
-                            <p className="mt-1 text-2xl font-bold text-[#35291F]">{completedOrders}</p>
+                        <div className="rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4">
+                            <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Completed Orders</span>
+                            <p className="mt-1 text-2xl font-bold text-[#161614] dark:text-[#F4F4F0]">{completedOrders}</p>
                         </div>
-                        <div className="rounded-xl border border-[#D8C7AF] bg-white p-4">
-                            <span className="text-xs font-semibold uppercase text-[#795C43]">Furniture Models</span>
-                            <p className="mt-1 text-2xl font-bold text-[#35291F]">{totalFurniture}</p>
+                        <div className="rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4">
+                            <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Furniture Models</span>
+                            <p className="mt-1 text-2xl font-bold text-[#161614] dark:text-[#F4F4F0]">{totalFurniture}</p>
                         </div>
-                        <div className="rounded-xl border border-[#D8C7AF] bg-white p-4">
-                            <span className="text-xs font-semibold uppercase text-[#795C43]">Registered Clients</span>
-                            <p className="mt-1 text-2xl font-bold text-[#35291F]">{totalCustomers}</p>
+                        <div className="rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4">
+                            <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Registered Clients</span>
+                            <p className="mt-1 text-2xl font-bold text-[#161614] dark:text-[#F4F4F0]">{totalCustomers}</p>
                         </div>
-                        <div className="rounded-xl border border-[#D8C7AF] bg-white p-4">
-                            <span className="text-xs font-semibold uppercase text-[#795C43]">Workshop Staff</span>
-                            <p className="mt-1 text-2xl font-bold text-[#35291F]">{totalStaff}</p>
+                        <div className="rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4">
+                            <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Workshop Staff</span>
+                            <p className="mt-1 text-2xl font-bold text-[#161614] dark:text-[#F4F4F0]">{totalStaff}</p>
                         </div>
                     </div>
 
                     {/* Recent Orders Overview */}
-                    <div className="rounded-2xl border border-[#D8C7AF] bg-white shadow-sm overflow-hidden">
-                        <div className="flex items-center justify-between border-b border-[#D8C7AF]/60 p-6">
+                    <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] shadow-sm overflow-hidden">
+                        <div className="flex items-center justify-between border-b border-[#E5E0D8]/80 dark:border-[#2A2F2C] p-6">
                             <div>
-                                <h2 className="font-serif text-xl font-bold text-[#35291F]">Recent Customer Orders</h2>
-                                <p className="text-xs text-[#795C43]">Latest customized orders across all clients</p>
+                                <h2 className="font-serif text-xl font-bold text-[#161614] dark:text-[#F4F4F0]">Recent Customer Orders</h2>
+                                <p className="text-xs text-[#1B4332] dark:text-[#D4AF37]">Latest customized orders across all clients</p>
                             </div>
                             <Link
                                 href="/admin/orders"
-                                className="inline-flex items-center gap-1 text-sm font-semibold text-[#795C43] hover:text-[#35291F]"
+                                className="inline-flex items-center gap-1 text-sm font-semibold text-[#1B4332] dark:text-[#D4AF37] hover:text-[#161614] dark:text-[#F4F4F0]"
                             >
                                 Open Order Ledger
                                 <ArrowRight className="h-4 w-4" />
@@ -235,7 +235,7 @@ export default function AdminDashboard({
 
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm">
-                                <thead className="bg-[#F4F0E8]/70 text-xs uppercase tracking-wider text-[#795C43]">
+                                <thead className="bg-[#F2EFE9]/80 dark:bg-[#1E221F] text-xs uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     <tr>
                                         <th className="px-6 py-4">Order ID</th>
                                         <th className="px-6 py-4">Client</th>
@@ -246,21 +246,21 @@ export default function AdminDashboard({
                                         <th className="px-6 py-4">Status</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[#D8C7AF]/40">
+                                <tbody className="divide-y divide-[#E5E0D8]/70 dark:divide-[#2A2F2C]">
                                     {recentOrders.map((order) => (
-                                        <tr key={order.id} className="hover:bg-[#F4F0E8]/30 transition">
-                                            <td className="px-6 py-4 font-mono font-bold text-[#35291F]">#{order.id}</td>
+                                        <tr key={order.id} className="hover:bg-[#F2EFE9]/30 dark:bg-[#1E221F]/30 transition">
+                                            <td className="px-6 py-4 font-mono font-bold text-[#161614] dark:text-[#F4F4F0]">#{order.id}</td>
                                             <td className="px-6 py-4">
-                                                <div className="font-semibold text-[#35291F]">{order.client_name}</div>
-                                                <div className="text-xs text-[#795C43]">{order.contact_email}</div>
+                                                <div className="font-semibold text-[#161614] dark:text-[#F4F4F0]">{order.client_name}</div>
+                                                <div className="text-xs text-[#1B4332] dark:text-[#D4AF37]">{order.contact_email}</div>
                                             </td>
-                                            <td className="px-6 py-4 font-medium text-[#35291F]">
+                                            <td className="px-6 py-4 font-medium text-[#161614] dark:text-[#F4F4F0]">
                                                 {order.furniture_model?.name ?? 'Standard Model'}
                                             </td>
-                                            <td className="px-6 py-4 font-mono font-semibold text-[#35291F]">
+                                            <td className="px-6 py-4 font-mono font-semibold text-[#161614] dark:text-[#F4F4F0]">
                                                 {money(order.total_price)}
                                             </td>
-                                            <td className="px-6 py-4 font-mono text-[#35291F]">
+                                            <td className="px-6 py-4 font-mono text-[#161614] dark:text-[#F4F4F0]">
                                                 {money(order.deposit_paid)}
                                             </td>
                                             <td className="px-6 py-4">
@@ -290,40 +290,40 @@ export default function AdminDashboard({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                         <Link
                             href="/admin/furniture-models"
-                            className="flex items-center gap-4 rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm hover:border-[#795C43] transition"
+                            className="flex items-center gap-4 rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-[#1B4332] dark:border-[#34A874] transition"
                         >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F4F0E8] text-[#795C43]">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FAF9F6] dark:bg-[#0F1110] text-[#1B4332] dark:text-[#D4AF37]">
                                 <Armchair className="h-6 w-6" />
                             </div>
                             <div>
-                                <h3 className="font-serif font-bold text-[#35291F]">Furniture Models</h3>
-                                <p className="text-xs text-[#795C43]">Manage baseline models & base costs</p>
+                                <h3 className="font-serif font-bold text-[#161614] dark:text-[#F4F4F0]">Furniture Models</h3>
+                                <p className="text-xs text-[#1B4332] dark:text-[#D4AF37]">Manage baseline models & base costs</p>
                             </div>
                         </Link>
 
                         <Link
                             href="/admin/wood-types"
-                            className="flex items-center gap-4 rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm hover:border-[#795C43] transition"
+                            className="flex items-center gap-4 rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-[#1B4332] dark:border-[#34A874] transition"
                         >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F4F0E8] text-[#795C43]">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FAF9F6] dark:bg-[#0F1110] text-[#1B4332] dark:text-[#D4AF37]">
                                 <Trees className="h-6 w-6" />
                             </div>
                             <div>
-                                <h3 className="font-serif font-bold text-[#35291F]">Wood Species</h3>
-                                <p className="text-xs text-[#795C43]">Manage available timbers</p>
+                                <h3 className="font-serif font-bold text-[#161614] dark:text-[#F4F4F0]">Wood Species</h3>
+                                <p className="text-xs text-[#1B4332] dark:text-[#D4AF37]">Manage available timbers</p>
                             </div>
                         </Link>
 
                         <Link
                             href="/admin/finishes"
-                            className="flex items-center gap-4 rounded-2xl border border-[#D8C7AF] bg-white p-6 shadow-sm hover:border-[#795C43] transition"
+                            className="flex items-center gap-4 rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-[#1B4332] dark:border-[#34A874] transition"
                         >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F4F0E8] text-[#795C43]">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FAF9F6] dark:bg-[#0F1110] text-[#1B4332] dark:text-[#D4AF37]">
                                 <Palette className="h-6 w-6" />
                             </div>
                             <div>
-                                <h3 className="font-serif font-bold text-[#35291F]">Finishes & Stains</h3>
-                                <p className="text-xs text-[#795C43]">Manage color finishes & stains</p>
+                                <h3 className="font-serif font-bold text-[#161614] dark:text-[#F4F4F0]">Finishes & Stains</h3>
+                                <p className="text-xs text-[#1B4332] dark:text-[#D4AF37]">Manage color finishes & stains</p>
                             </div>
                         </Link>
                     </div>

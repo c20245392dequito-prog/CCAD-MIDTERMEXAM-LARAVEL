@@ -43,28 +43,28 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
     };
 
     return (
-        <div className="flex min-h-screen bg-[#F4F0E8] font-sans text-[#35291F]">
+        <div className="flex min-h-screen bg-[#FAF9F6] dark:bg-[#0F1110] font-sans text-[#161614] dark:text-[#F4F4F0]">
             <Head title="Set New Password — WOODCRAFT" />
 
             {/* Left Decorative Showcase Side (Desktop) */}
-            <div className="hidden lg:flex lg:w-1/2 flex-col justify-between bg-[#35291F] p-12 text-[#F4F0E8] relative overflow-hidden">
-                <div className="absolute -right-20 -bottom-20 w-96 h-96 rounded-full bg-[#795C43]/20 blur-3xl pointer-events-none" />
+            <div className="hidden lg:flex lg:w-1/2 flex-col justify-between bg-[#12211A] dark:bg-[#16261E] p-12 text-[#F4F0E8] relative overflow-hidden">
+                <div className="absolute -right-20 -bottom-20 w-96 h-96 rounded-full bg-[#1B4332] dark:bg-[#2D6A4F]/20 blur-3xl pointer-events-none" />
 
                 <div className="relative z-10">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#795C43] text-white shadow-md">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1B4332] dark:bg-[#2D6A4F] text-white shadow-md">
                             <Hammer className="h-6 w-6" />
                         </div>
                         <div>
-                            <span className="font-serif text-2xl font-bold tracking-wider text-[#D8C7AF]">
+                            <span className="font-serif text-2xl font-bold tracking-wider text-[#B68D40] dark:text-[#D4AF37]">
                                 WOODCRAFT
                             </span>
-                            <span className="ml-2 rounded bg-[#71806A]/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#D8C7AF]">
+                            <span className="ml-2 rounded bg-[#71806A]/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#B68D40] dark:text-[#D4AF37]">
                                 Security
                             </span>
                         </div>
                     </div>
-                    <p className="mt-2 text-xs uppercase tracking-widest text-[#D8C7AF]/80">
+                    <p className="mt-2 text-xs uppercase tracking-widest text-[#B68D40] dark:text-[#D4AF37]/80">
                         Credential Recovery & Account Access
                     </p>
                 </div>
@@ -73,12 +73,12 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                     <blockquote className="font-serif text-3xl font-medium leading-relaxed text-[#F4F0E8]">
                         "Create a strong, unique password to safeguard your custom orders and workspace."
                     </blockquote>
-                    <p className="text-xs text-[#D8C7AF]/80 leading-relaxed">
+                    <p className="text-xs text-[#B68D40] dark:text-[#D4AF37]/80 leading-relaxed">
                         Ensure your new password contains at least 8 characters. Once updated, you can immediately sign in with your new credentials.
                     </p>
                 </div>
 
-                <div className="relative z-10 text-xs text-[#D8C7AF]/60 flex items-center justify-between border-t border-[#795C43]/30 pt-4">
+                <div className="relative z-10 text-xs text-[#B68D40] dark:text-[#D4AF37]/60 flex items-center justify-between border-t border-[#1B4332] dark:border-[#34A874]/30 pt-4">
                     <span>&copy; {new Date().getFullYear()} WOODCRAFT Manufacturing</span>
                     <span>Secure Password Update</span>
                 </div>
@@ -89,26 +89,26 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                 <div className="mx-auto w-full max-w-md">
                     {/* Mobile Brand Header */}
                     <div className="mb-6 lg:hidden flex items-center gap-2.5">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#795C43] text-white">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] dark:bg-[#2D6A4F] text-white">
                             <Hammer className="h-5 w-5" />
                         </div>
                         <div>
-                            <span className="font-serif text-xl font-bold tracking-wider text-[#35291F]">
+                            <span className="font-serif text-xl font-bold tracking-wider text-[#161614] dark:text-[#F4F4F0]">
                                 WOODCRAFT
                             </span>
                         </div>
                     </div>
 
-                    <div className="rounded-2xl border border-[#D8C7AF] bg-white p-6 sm:p-8 shadow-sm">
+                    <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 sm:p-8 shadow-sm">
                         <div className="mb-6">
-                            <span className="inline-block rounded-full bg-[#D8C7AF]/40 px-3 py-1 text-xs font-semibold tracking-wider uppercase text-[#795C43]">
+                            <span className="inline-block rounded-full bg-[#1B4332]/10 dark:bg-[#D4AF37]/15 px-3 py-1 text-xs font-semibold tracking-wider uppercase text-[#1B4332] dark:text-[#D4AF37]">
                                 Password Reset
                             </span>
-                            <h1 className="mt-3 font-serif text-2xl sm:text-3xl font-bold text-[#35291F]">
+                            <h1 className="mt-3 font-serif text-2xl sm:text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">
                                 Create New Password
                             </h1>
-                            <p className="mt-1 text-xs text-[#795C43]">
-                                Specify your new password for account <span className="font-semibold text-[#35291F]">{email}</span>.
+                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                Specify your new password for account <span className="font-semibold text-[#161614] dark:text-[#F4F4F0]">{email}</span>.
                             </p>
                         </div>
 
@@ -118,7 +118,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                             <div>
                                 <Label
                                     htmlFor="email"
-                                    className="text-xs font-semibold uppercase tracking-wider text-[#35291F]"
+                                    className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]"
                                 >
                                     Account Email
                                 </Label>
@@ -128,7 +128,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                                     name="email"
                                     readOnly
                                     value={data.email}
-                                    className="mt-1 border-[#D8C7AF] bg-[#F4F0E8]/50 text-[#35291F] cursor-not-allowed"
+                                    className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] bg-[#F2EFE9]/50 dark:bg-[#1E221F]/60 text-[#161614] dark:text-[#F4F4F0] cursor-not-allowed"
                                 />
                                 <InputError message={errors.email} className="mt-1" />
                             </div>
@@ -136,7 +136,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                             <div>
                                 <Label
                                     htmlFor="password"
-                                    className="text-xs font-semibold uppercase tracking-wider text-[#35291F]"
+                                    className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]"
                                 >
                                     New Password
                                 </Label>
@@ -150,7 +150,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                                     value={data.password}
                                     onChange={(e) => setData('password', e.target.value)}
                                     placeholder="••••••••"
-                                    className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
+                                    className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
                                 />
                                 <InputError message={errors.password} className="mt-1" />
                             </div>
@@ -158,7 +158,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                             <div>
                                 <Label
                                     htmlFor="password_confirmation"
-                                    className="text-xs font-semibold uppercase tracking-wider text-[#35291F]"
+                                    className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]"
                                 >
                                     Confirm New Password
                                 </Label>
@@ -171,7 +171,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                                     value={data.password_confirmation}
                                     onChange={(e) => setData('password_confirmation', e.target.value)}
                                     placeholder="••••••••"
-                                    className="mt-1 border-[#D8C7AF] focus-visible:ring-[#795C43]"
+                                    className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
                                 />
                                 <InputError message={errors.password_confirmation} className="mt-1" />
                             </div>
@@ -179,7 +179,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                             <Button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full bg-[#795C43] hover:bg-[#35291F] text-white py-2.5 text-sm font-semibold transition shadow-sm mt-2"
+                                className="w-full bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#12211A] dark:bg-[#16261E] text-white py-2.5 text-sm font-semibold transition shadow-sm mt-2"
                             >
                                 {processing && (
                                     <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
@@ -188,10 +188,10 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                             </Button>
                         </form>
 
-                        <div className="border-t border-[#D8C7AF]/40 pt-4 mt-6 text-center text-xs text-[#795C43]">
+                        <div className="border-t border-[#E5E0D8]/60 dark:border-[#2A2F2C] pt-4 mt-6 text-center text-xs text-[#1B4332] dark:text-[#D4AF37]">
                             <Link
                                 href={route('login')}
-                                className="font-semibold text-[#35291F] underline hover:text-[#795C43] inline-flex items-center gap-1"
+                                className="font-semibold text-[#161614] dark:text-[#F4F4F0] underline hover:text-[#1B4332] dark:text-[#D4AF37] inline-flex items-center gap-1"
                             >
                                 <ArrowLeft className="h-3 w-3" />
                                 Return to Sign In
