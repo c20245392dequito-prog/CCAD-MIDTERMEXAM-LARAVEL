@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -51,7 +52,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy an authenticated session.
      */
-    public function destroy(Request $request): RedirectResponse|Response
+    public function destroy(Request $request): HttpResponse
     {
         $recaller = Auth::getRecallerName();
 
@@ -62,7 +63,8 @@ class AuthenticatedSessionController extends Controller
 
         // For Inertia SPA requests, issue a full location navigation to flush client-side history state
         if ($request->header('X-Inertia')) {
-            return Inertia::location(route('login'));
+            return Inertia::location(route('login'))
+                ->withCookie(cookie()->forget($recaller));
         }
 
         return redirect('/')

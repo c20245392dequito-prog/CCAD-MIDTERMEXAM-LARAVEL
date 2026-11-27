@@ -66,6 +66,20 @@ class WoodcraftWorkflowTest extends TestCase
         $response->assertRedirect(route('admin.dashboard'));
     }
 
+    public function test_inertia_logout_works_for_all_roles(): void
+    {
+        foreach ([$this->admin, $this->staff, $this->customer] as $user) {
+            $this->actingAs($user);
+
+            $response = $this->withHeaders(['X-Inertia' => 'true'])
+                ->post('/logout');
+
+            $this->assertGuest();
+            $response->assertStatus(409);
+            $response->assertHeader('X-Inertia-Location', route('login'));
+        }
+    }
+
     public function test_unified_login_authenticates_staff(): void
     {
         $response = $this->post('/login', [
