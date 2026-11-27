@@ -216,6 +216,43 @@ class WoodcraftWorkflowTest extends TestCase
         $loginResponse->assertRedirect(route('staff.dashboard'));
     }
 
+    public function test_admin_verifying_40_percent_deposit_automatically_moves_order_to_in_production_and_can_mark_completed(): void
+    {
+        $this->actingAs($this->admin);
+
+        $order = CustomOrder::create([
+            'user_id' => $this->customer->id,
+            'client_name' => 'Maria Customer',
+            'contact_email' => 'customer@example.com',
+            'furniture_model_id' => $this->model->id,
+            'wood_type_id' => $this->wood->id,
+            'finish_id' => $this->finish->id,
+            'custom_dimensions' => 'Length 150cm x Width 90cm',
+            'base_cost' => 10000,
+            'customization_fee' => 1300,
+            'deposit_paid' => 4520,
+            'total_price' => 11300,
+            'deposit_verified' => false,
+            'manufacturing_status' => 'Pending',
+        ]);
+
+        // Admin verifies deposit (>= 40%) -> automatically transitions to In Production ("Still on Customization")
+        $this->patch("/admin/orders/{$order->id}/deposit", [
+            'deposit_paid' => 4520,
+        ])->assertSessionHas('success');
+
+        $order->refresh();
+        $this->assertTrue((bool) $order->deposit_verified);
+        $this->assertEquals('In Production', $order->manufacturing_status);
+
+        // Admin can then mark it Completed
+        $this->patch("/admin/orders/{$order->id}/status", [
+            'manufacturing_status' => 'Completed',
+        ])->assertSessionHas('success');
+
+        $this->assertEquals('Completed', $order->fresh()->manufacturing_status);
+    }
+
     public function test_admin_can_cancel_staff_account(): void
     {
         $pendingStaff = User::factory()->create([

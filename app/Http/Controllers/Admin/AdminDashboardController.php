@@ -89,13 +89,17 @@ class AdminDashboardController extends Controller
             'deposit_paid' => 'required|numeric|min:0',
         ]);
 
-        $this->service->verifyDeposit(
+        $updatedOrder = $this->service->verifyDeposit(
             $customOrder,
             (float) $validated['deposit_paid'],
             Auth::id()
         );
 
-        return back()->with('success', "Deposit for Order #{$customOrder->id} has been verified and recorded.");
+        $statusLabel = $updatedOrder->manufacturing_status === 'In Production'
+            ? 'Still on Customization'
+            : $updatedOrder->manufacturing_status;
+
+        return back()->with('success', "Deposit for Order #{$customOrder->id} verified! Order status is now [{$statusLabel}].");
     }
 
     public function updateStatus(Request $request, CustomOrder $customOrder): RedirectResponse

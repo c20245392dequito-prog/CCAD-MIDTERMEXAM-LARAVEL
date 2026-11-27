@@ -276,7 +276,9 @@ export default function AdminDashboard({
                                             </td>
                                             <td className="px-6 py-4">
                                                 <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getStatusBadge(order.manufacturing_status)}`}>
-                                                    {order.manufacturing_status}
+                                                    {order.manufacturing_status === 'In Production'
+                                                        ? 'Still on Customization'
+                                                        : order.manufacturing_status}
                                                 </span>
                                             </td>
                                         </tr>

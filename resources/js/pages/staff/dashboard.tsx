@@ -268,10 +268,10 @@ export default function StaffDashboard({
                                                         <Button
                                                             onClick={() => handleStatusUpdate(order.id, 'In Production')}
                                                             disabled={!qualifies}
-                                                            className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#12211A] dark:bg-[#16261E] text-white text-xs py-1.5 px-3 rounded-lg disabled:opacity-40"
+                                                            className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#122D21] dark:hover:bg-[#34A874] text-white text-xs py-1.5 px-3 rounded-lg disabled:opacity-40"
                                                         >
                                                             <Play className="h-3.5 w-3.5 mr-1" />
-                                                            Start Production
+                                                            Start Customization
                                                         </Button>
                                                     </td>
                                                 </tr>

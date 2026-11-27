@@ -146,12 +146,19 @@ class FurnitureOrderService
                 ]);
             }
 
-            $order->update([
+            $updateData = [
                 'deposit_paid' => $amount,
                 'deposit_verified' => true,
                 'deposit_verified_at' => now(),
                 'verified_by_user_id' => $verifiedByUserId,
-            ]);
+            ];
+
+            // Automatically transition Pending orders to In Production ("Still on Customization")
+            if ($order->manufacturing_status === 'Pending') {
+                $updateData['manufacturing_status'] = 'In Production';
+            }
+
+            $order->update($updateData);
 
             return $order->refresh();
         });

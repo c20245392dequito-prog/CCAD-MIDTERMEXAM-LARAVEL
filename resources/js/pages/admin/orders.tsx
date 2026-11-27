@@ -1,7 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     CheckCircle2,
     DollarSign,
@@ -65,9 +65,11 @@ const getStatusBadge = (status: string) => {
 };
 
 export default function AdminOrders({ orders, currentStatus, searchQuery }: Props) {
+    const { errors } = usePage<{ errors: Record<string, string> }>().props;
     const [search, setSearch] = useState(searchQuery || '');
     const [verifyingOrder, setVerifyingOrder] = useState<Order | null>(null);
     const [depositAmount, setDepositAmount] = useState<string>('');
+    const [isSubmittingDeposit, setIsSubmittingDeposit] = useState(false);
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -85,8 +87,9 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
 
     const submitDepositVerification = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!verifyingOrder) return;
+        if (!verifyingOrder || isSubmittingDeposit) return;
 
+        setIsSubmittingDeposit(true);
         router.patch(`/admin/orders/${verifyingOrder.id}/deposit`, {
             deposit_paid: depositAmount,
         }, {
@@ -94,6 +97,9 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
             onSuccess: () => {
                 setVerifyingOrder(null);
                 setDepositAmount('');
+            },
+            onFinish: () => {
+                setIsSubmittingDeposit(false);
             },
         });
     };
@@ -225,7 +231,9 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getStatusBadge(order.manufacturing_status)}`}>
-                                                            {order.manufacturing_status}
+                                                            {order.manufacturing_status === 'In Production'
+                                                                ? 'Still on Customization'
+                                                                : order.manufacturing_status}
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4 text-right space-x-2">
@@ -314,12 +322,17 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                 <Input
                                     type="number"
                                     min="0"
-                                    step="50"
+                                    step="0.01"
                                     required
                                     value={depositAmount}
                                     onChange={(e) => setDepositAmount(e.target.value)}
                                     className="border-[#E5E0D8] dark:border-[#2A2F2C]"
                                 />
+                                {errors?.deposit_paid && (
+                                    <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+                                        {errors.deposit_paid}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="flex justify-end gap-2 pt-2">
@@ -333,9 +346,10 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                 </Button>
                                 <Button
                                     type="submit"
-                                    className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#12211A] dark:bg-[#16261E] text-white"
+                                    disabled={isSubmittingDeposit}
+                                    className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#122D21] dark:hover:bg-[#34A874] text-white"
                                 >
-                                    Confirm & Mark Verified
+                                    {isSubmittingDeposit ? 'Verifying...' : 'Confirm & Mark Verified'}
                                 </Button>
                             </div>
                         </form>
