@@ -1,5 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import InputError from '@/components/input-error';
+import { FurnitureImage } from '@/components/furniture-image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,6 +31,10 @@ type FurnitureModel = {
     name: string;
     description: string | null;
     base_cost: string;
+    image_url?: string | null;
+    image_fit?: 'cover' | 'contain';
+    image_position?: string;
+    image_zoom?: number;
 };
 
 type WoodType = {
@@ -297,11 +302,16 @@ export default function CustomerCustomize({
                                                 }`}
                                             >
                                                 {isSelected && (
-                                                    <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white">
+                                                    <span className="absolute top-3 right-3 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] text-white shadow">
                                                         <Check className="h-3 w-3" />
                                                     </span>
                                                 )}
-                                                <div className="pr-6">
+                                                <FurnitureImage
+                                                    model={model}
+                                                    className="h-32 w-full rounded-lg mb-3 border border-[#E5E0D8]/60 dark:border-[#2A2F2C]"
+                                                    iconClassName="h-10 w-10 opacity-75"
+                                                />
+                                                <div className="pr-2">
                                                     <h3 className="font-semibold text-[#161614] dark:text-[#F4F4F0] text-base">
                                                         {model.name}
                                                     </h3>

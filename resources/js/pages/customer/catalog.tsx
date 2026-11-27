@@ -1,12 +1,18 @@
 import AppLayout from '@/layouts/app-layout';
+import { FurnitureImage } from '@/components/furniture-image';
 import { Head, Link } from '@inertiajs/react';
-import { Armchair, Sparkles, Trees, Palette } from 'lucide-react';
+import { Eye, Sparkles, Trees, Palette, X } from 'lucide-react';
+import { useState } from 'react';
 
 type FurnitureModel = {
     id: number;
     name: string;
     description: string | null;
     base_cost: string;
+    image_url?: string | null;
+    image_fit?: 'cover' | 'contain';
+    image_position?: string;
+    image_zoom?: number;
 };
 
 type WoodType = {
@@ -36,6 +42,8 @@ const money = (val: string | number) =>
     }).format(Number(val));
 
 export default function CustomerCatalog({ furnitureModels, woodTypes, finishes }: Props) {
+    const [lightboxModel, setLightboxModel] = useState<FurnitureModel | null>(null);
+
     return (
         <AppLayout
             breadcrumbs={[
@@ -105,8 +113,21 @@ export default function CustomerCatalog({ furnitureModels, woodTypes, finishes }
                                 className="group flex flex-col justify-between rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-[#1B4332] dark:border-[#34A874] hover:shadow-md transition"
                             >
                                 <div>
-                                    <div className="flex h-48 w-full items-center justify-center rounded-xl bg-[#FAF9F6] dark:bg-[#0F1110] text-[#1B4332] dark:text-[#D4AF37] group-hover:bg-[#EAE4D7] transition">
-                                        <Armchair className="h-20 w-20 opacity-80" />
+                                    <div
+                                        onClick={() => model.image_url && setLightboxModel(model)}
+                                        className={`relative group/img ${model.image_url ? 'cursor-pointer' : ''}`}
+                                    >
+                                        <FurnitureImage
+                                            model={model}
+                                            className="h-48 w-full rounded-xl border border-[#E5E0D8]/60 dark:border-[#2A2F2C]"
+                                            iconClassName="h-20 w-20 opacity-80"
+                                        />
+                                        {model.image_url && (
+                                            <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 group-hover/img:opacity-100 transition backdrop-blur-sm">
+                                                <Eye className="h-3.5 w-3.5" />
+                                                Exact View
+                                            </span>
+                                        )}
                                     </div>
 
                                     <div className="mt-5">
@@ -144,6 +165,47 @@ export default function CustomerCatalog({ furnitureModels, woodTypes, finishes }
                     </div>
                 </div>
             </div>
+
+            {/* Exact View Lightbox Modal */}
+            {lightboxModel && (
+                <div
+                    onClick={() => setLightboxModel(null)}
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full max-w-3xl rounded-2xl bg-white dark:bg-[#181B19] border border-[#E5E0D8] dark:border-[#2A2F2C] overflow-hidden shadow-2xl"
+                    >
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E0D8] dark:border-[#2A2F2C]">
+                            <div>
+                                <h3 className="font-serif text-xl font-bold text-[#161614] dark:text-[#F4F4F0]">
+                                    {lightboxModel.name}
+                                </h3>
+                                <p className="text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                    Base Price: {money(lightboxModel.base_cost)}
+                                </p>
+                            </div>
+                            <button
+                                onClick={() => setLightboxModel(null)}
+                                className="rounded-lg p-1.5 text-[#5C5852] hover:bg-[#F2EFE9] dark:hover:bg-[#222623]"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+                        <div className="p-6 bg-[#FAF9F6] dark:bg-[#0F1110]">
+                            <FurnitureImage
+                                model={lightboxModel}
+                                className="h-[60vh] max-h-[500px] w-full rounded-xl"
+                            />
+                            {lightboxModel.description && (
+                                <p className="mt-4 text-sm text-[#5C5852] dark:text-[#A3A39E]">
+                                    {lightboxModel.description}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </AppLayout>
     );
 }

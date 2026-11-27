@@ -14,7 +14,8 @@ class UpdateFurnitureModelRequest extends FormRequest
 
     public function rules(): array
     {
-        $id = $this->route('furniture_model');
+        $model = $this->route('furnitureModel') ?? $this->route('furniture_model');
+        $id = is_object($model) ? $model->id : $model;
 
         return [
             'name' => [
@@ -25,6 +26,12 @@ class UpdateFurnitureModelRequest extends FormRequest
             ],
             'description' => 'nullable|string',
             'base_cost' => 'required|numeric|min:0',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
+            'image_url_input' => 'nullable|string|max:1000',
+            'remove_image' => 'nullable|boolean',
+            'image_fit' => 'nullable|string|in:cover,contain',
+            'image_position' => 'nullable|string|in:center,top,bottom,left,right',
+            'image_zoom' => 'nullable|integer|min:100|max:160',
         ];
     }
 
@@ -38,6 +45,8 @@ class UpdateFurnitureModelRequest extends FormRequest
             'base_cost.required' => 'Please enter the base cost.',
             'base_cost.numeric' => 'The base cost must be a valid number.',
             'base_cost.min' => 'The base cost cannot be negative.',
+            'image.image' => 'The uploaded file must be an image.',
+            'image.max' => 'The image may not be larger than 5MB.',
         ];
     }
 }

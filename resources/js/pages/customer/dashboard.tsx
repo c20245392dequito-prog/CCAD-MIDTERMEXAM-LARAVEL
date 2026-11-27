@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
+import { FurnitureImage } from '@/components/furniture-image';
 import { Head, Link } from '@inertiajs/react';
 import {
     Armchair,
@@ -29,6 +30,10 @@ type FurnitureModel = {
     name: string;
     description: string | null;
     base_cost: string;
+    image_url?: string | null;
+    image_fit?: 'cover' | 'contain';
+    image_position?: string;
+    image_zoom?: number;
 };
 
 type Props = {
@@ -289,9 +294,11 @@ export default function CustomerDashboard({
                                     className="flex flex-col justify-between rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:shadow-md transition"
                                 >
                                     <div>
-                                        <div className="flex h-36 items-center justify-center rounded-xl bg-[#FAF9F6] dark:bg-[#0F1110] text-[#1B4332] dark:text-[#D4AF37]">
-                                            <Armchair className="h-16 w-16 opacity-70" />
-                                        </div>
+                                        <FurnitureImage
+                                            model={model}
+                                            className="h-36 w-full rounded-xl border border-[#E5E0D8]/60 dark:border-[#2A2F2C]"
+                                            iconClassName="h-16 w-16 opacity-70"
+                                        />
                                         <h3 className="mt-4 font-serif text-lg font-bold text-[#161614] dark:text-[#F4F4F0]">{model.name}</h3>
                                         <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37] line-clamp-2">
                                             {model.description || 'Premium solid wood craftsmanship built for longevity.'}

@@ -17,6 +17,11 @@ class StoreFurnitureModelRequest extends FormRequest
             'name' => 'required|string|max:255|unique:furniture_models,name',
             'description' => 'nullable|string',
             'base_cost' => 'required|numeric|min:0',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
+            'image_url_input' => 'nullable|string|max:1000',
+            'image_fit' => 'nullable|string|in:cover,contain',
+            'image_position' => 'nullable|string|in:center,top,bottom,left,right',
+            'image_zoom' => 'nullable|integer|min:100|max:160',
         ];
     }
 
@@ -30,6 +35,8 @@ class StoreFurnitureModelRequest extends FormRequest
             'base_cost.required' => 'Please enter the base cost.',
             'base_cost.numeric' => 'The base cost must be a valid number.',
             'base_cost.min' => 'The base cost cannot be negative.',
+            'image.image' => 'The uploaded file must be an image.',
+            'image.max' => 'The image may not be larger than 5MB.',
         ];
     }
 }

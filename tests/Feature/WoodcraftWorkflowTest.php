@@ -253,6 +253,35 @@ class WoodcraftWorkflowTest extends TestCase
         $this->assertEquals('Completed', $order->fresh()->manufacturing_status);
     }
 
+    public function test_admin_can_upload_and_adjust_furniture_model_image(): void
+    {
+        $this->actingAs($this->admin);
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $file = \Illuminate\Http\UploadedFile::fake()->image('oak-table.jpg', 800, 600);
+
+        $response = $this->post('/admin/furniture-models', [
+            'name' => 'Atelier Dining Table',
+            'description' => 'Handcrafted solid table',
+            'base_cost' => 15000,
+            'image' => $file,
+            'image_fit' => 'contain',
+            'image_position' => 'top',
+            'image_zoom' => 125,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+
+        $created = FurnitureModel::where('name', 'Atelier Dining Table')->first();
+        $this->assertNotNull($created);
+        $this->assertNotNull($created->image_path);
+        $this->assertEquals('contain', $created->image_fit);
+        $this->assertEquals('top', $created->image_position);
+        $this->assertEquals(125, $created->image_zoom);
+        $this->assertStringContainsString('/storage/', $created->image_url);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($created->image_path);
+    }
+
     public function test_admin_can_cancel_staff_account(): void
     {
         $pendingStaff = User::factory()->create([
