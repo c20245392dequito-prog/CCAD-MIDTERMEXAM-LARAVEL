@@ -87,7 +87,7 @@ export default function CustomerTrack({ order }: Props) {
     const steps = [
         { label: 'Order Submitted', desc: 'Received & specifications logged', icon: Clock },
         { label: 'Deposit Verified', desc: '40% minimum requirement met', icon: ShieldCheck },
-        { label: 'In Production', desc: 'Crafting & timber cutting active', icon: Hammer },
+        { label: 'Still on Customization', desc: 'Crafting, timber cutting & finishing active', icon: Hammer },
         { label: 'Completed', desc: 'Quality inspection & finished piece', icon: CheckCircle2 },
     ];
 
@@ -111,7 +111,9 @@ export default function CustomerTrack({ order }: Props) {
                                     Order #{order.id}
                                 </span>
                                 <span className="rounded-full bg-[#1B4332]/10 dark:bg-[#D4AF37]/20 px-2.5 py-0.5 text-xs font-semibold text-[#1B4332] dark:text-[#D4AF37]">
-                                    {order.manufacturing_status}
+                                    {order.manufacturing_status === 'In Production'
+                                        ? 'Still on Customization'
+                                        : order.manufacturing_status}
                                 </span>
                             </div>
                             <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-bold text-[#161614] dark:text-[#F4F4F0]">

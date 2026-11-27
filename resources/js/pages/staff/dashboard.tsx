@@ -174,7 +174,7 @@ export default function StaffDashboard({
                                             <div className="flex items-center justify-between">
                                                 <span className="font-mono text-xs font-bold text-[#1B4332] dark:text-[#D4AF37]">#{order.id}</span>
                                                 <span className="rounded-full bg-blue-100 border border-blue-200 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
-                                                    In Production
+                                                    Still on Customization
                                                 </span>
                                             </div>
                                             <h3 className="mt-2 font-serif text-lg font-bold text-[#161614] dark:text-[#F4F4F0]">

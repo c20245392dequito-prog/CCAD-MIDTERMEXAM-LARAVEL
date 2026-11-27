@@ -90,6 +90,7 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
         router.patch(`/admin/orders/${verifyingOrder.id}/deposit`, {
             deposit_paid: depositAmount,
         }, {
+            preserveScroll: true,
             onSuccess: () => {
                 setVerifyingOrder(null);
                 setDepositAmount('');
@@ -228,13 +229,23 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4 text-right space-x-2">
-                                                        <Button
-                                                            onClick={() => openDepositModal(order)}
-                                                            className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#12211A] dark:bg-[#16261E] text-white text-xs py-1 px-2.5 rounded-lg"
-                                                        >
-                                                            <DollarSign className="h-3.5 w-3.5 mr-1" />
-                                                            Verify Deposit
-                                                        </Button>
+                                                        {!order.deposit_verified && order.manufacturing_status !== 'Cancelled' ? (
+                                                            <Button
+                                                                onClick={() => openDepositModal(order)}
+                                                                className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#122D21] dark:hover:bg-[#34A874] text-white text-xs py-1 px-2.5 rounded-lg"
+                                                            >
+                                                                <DollarSign className="h-3.5 w-3.5 mr-1" />
+                                                                Verify Deposit
+                                                            </Button>
+                                                        ) : order.deposit_verified ? (
+                                                            <span
+                                                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 select-none"
+                                                                title={order.verified_by ? `Verified by ${order.verified_by.name}` : 'Deposit Verified'}
+                                                            >
+                                                                <ShieldCheck className="h-3.5 w-3.5" />
+                                                                Deposit Verified
+                                                            </span>
+                                                        ) : null}
 
                                                         {order.manufacturing_status === 'Pending' && qualifies && (
                                                             <Button
@@ -252,7 +263,7 @@ export default function AdminOrders({ orders, currentStatus, searchQuery }: Prop
                                                                 className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs py-1 px-2.5 rounded-lg"
                                                             >
                                                                 <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
-                                                                Complete
+                                                                Mark Completed
                                                             </Button>
                                                         )}
                                                     </td>

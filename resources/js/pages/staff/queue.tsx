@@ -55,11 +55,20 @@ const getStatusBadge = (status: string) => {
     }
 };
 
+const getStatusLabel = (status: string) => {
+    if (status === 'In Production') return 'Still on Customization';
+    return status;
+};
+
 export default function StaffQueue({ orders, currentFilter }: Props) {
     const handleStatusUpdate = (orderId: number, newStatus: string) => {
-        router.patch(`/staff/orders/${orderId}/status`, {
-            manufacturing_status: newStatus,
-        });
+        router.patch(
+            `/staff/orders/${orderId}/status`,
+            {
+                manufacturing_status: newStatus,
+            },
+            { preserveScroll: true }
+        );
     };
 
     const filters = ['all', 'Pending', 'In Production', 'Completed', 'Cancelled'];
@@ -167,7 +176,7 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getStatusBadge(order.manufacturing_status)}`}>
-                                                            {order.manufacturing_status}
+                                                            {getStatusLabel(order.manufacturing_status)}
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4 text-right space-x-2">
@@ -175,20 +184,32 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                                                             <Button
                                                                 onClick={() => handleStatusUpdate(order.id, 'In Production')}
                                                                 disabled={!qualifies}
-                                                                className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#12211A] dark:bg-[#16261E] text-white text-xs py-1 px-3 rounded-lg disabled:opacity-40"
+                                                                className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#122D21] dark:hover:bg-[#34A874] text-white text-xs py-1 px-3 rounded-lg disabled:opacity-40"
                                                             >
                                                                 <Play className="h-3 w-3 mr-1" />
-                                                                Start
+                                                                Start Customization
                                                             </Button>
                                                         )}
                                                         {order.manufacturing_status === 'In Production' && (
-                                                            <Button
-                                                                onClick={() => handleStatusUpdate(order.id, 'Completed')}
-                                                                className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs py-1 px-3 rounded-lg"
-                                                            >
-                                                                <CheckCircle2 className="h-3 w-3 mr-1" />
-                                                                Complete
-                                                            </Button>
+                                                            <div className="inline-flex items-center gap-2">
+                                                                <span className="inline-flex items-center gap-1 rounded-lg bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300">
+                                                                    <Hammer className="h-3 w-3" />
+                                                                    Still on Customization
+                                                                </span>
+                                                                <Button
+                                                                    onClick={() => handleStatusUpdate(order.id, 'Completed')}
+                                                                    className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs py-1 px-3 rounded-lg"
+                                                                >
+                                                                    <CheckCircle2 className="h-3 w-3 mr-1" />
+                                                                    Mark Completed
+                                                                </Button>
+                                                            </div>
+                                                        )}
+                                                        {order.manufacturing_status === 'Completed' && (
+                                                            <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                                                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                                                Completed
+                                                            </span>
                                                         )}
                                                     </td>
                                                 </tr>
