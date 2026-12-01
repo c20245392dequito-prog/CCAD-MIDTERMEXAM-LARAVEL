@@ -150,9 +150,14 @@ export default function AdminFurnitureModels({ furnitureModels }: Props) {
         });
     };
 
-    const handleDelete = (id: number) => {
-        if (confirm('Are you sure you want to delete this furniture model?')) {
-            router.delete(`/admin/furniture-models/${id}`);
+    const handleDelete = (model: FurnitureModel) => {
+        const msg =
+            model.custom_orders_count > 0
+                ? `"${model.name}" is linked to ${model.custom_orders_count} customer order(s). Deleting it will also remove those linked orders. Are you sure you want to delete it?`
+                : `Are you sure you want to delete "${model.name}"?`;
+
+        if (confirm(msg)) {
+            router.delete(`/admin/furniture-models/${model.id}`, { preserveScroll: true });
         }
     };
 
@@ -244,10 +249,9 @@ export default function AdminFurnitureModels({ furnitureModels }: Props) {
                                                     Edit / Image
                                                 </Button>
                                                 <Button
-                                                    onClick={() => handleDelete(model.id)}
-                                                    disabled={model.custom_orders_count > 0}
+                                                    onClick={() => handleDelete(model)}
                                                     variant="destructive"
-                                                    className="text-xs py-1 px-2.5 disabled:opacity-30"
+                                                    className="text-xs py-1 px-2.5"
                                                 >
                                                     <Trash2 className="h-3.5 w-3.5 mr-1" />
                                                     Delete

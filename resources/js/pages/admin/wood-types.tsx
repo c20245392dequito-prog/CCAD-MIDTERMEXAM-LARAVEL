@@ -58,9 +58,14 @@ export default function AdminWoodTypes({ woodTypes }: Props) {
         editForm.setData({ name: wood.name });
     };
 
-    const handleDelete = (id: number) => {
-        if (confirm('Are you sure you want to delete this wood type?')) {
-            router.delete(`/admin/wood-types/${id}`);
+    const handleDelete = (wood: WoodType) => {
+        const msg =
+            wood.custom_orders_count > 0
+                ? `"${wood.name}" is linked to ${wood.custom_orders_count} customer order(s). Deleting it will also remove those linked orders. Are you sure you want to delete it?`
+                : `Are you sure you want to delete "${wood.name}"?`;
+
+        if (confirm(msg)) {
+            router.delete(`/admin/wood-types/${wood.id}`, { preserveScroll: true });
         }
     };
 
@@ -130,10 +135,9 @@ export default function AdminWoodTypes({ woodTypes }: Props) {
                                                 Edit
                                             </Button>
                                             <Button
-                                                onClick={() => handleDelete(wood.id)}
-                                                disabled={wood.custom_orders_count > 0}
+                                                onClick={() => handleDelete(wood)}
                                                 variant="destructive"
-                                                className="text-xs py-1 px-2.5 disabled:opacity-30"
+                                                className="text-xs py-1 px-2.5"
                                             >
                                                 <Trash2 className="h-3.5 w-3.5 mr-1" />
                                                 Delete

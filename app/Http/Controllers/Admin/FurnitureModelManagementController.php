@@ -82,12 +82,11 @@ class FurnitureModelManagementController extends Controller
 
     public function destroy(FurnitureModel $furnitureModel): RedirectResponse
     {
-        if ($furnitureModel->customOrders()->count() > 0) {
-            return back()->with('error', 'Cannot delete this furniture model because it has associated customer orders.');
-        }
-
-        $this->deleteStoredImage($furnitureModel->image_path);
-        $furnitureModel->delete();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($furnitureModel) {
+            $furnitureModel->customOrders()->delete();
+            $this->deleteStoredImage($furnitureModel->image_path);
+            $furnitureModel->delete();
+        });
 
         return back()->with('success', 'Furniture model deleted successfully.');
     }

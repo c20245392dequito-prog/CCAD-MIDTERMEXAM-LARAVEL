@@ -42,11 +42,10 @@ class WoodTypeManagementController extends Controller
 
     public function destroy(WoodType $woodType): RedirectResponse
     {
-        if ($woodType->customOrders()->count() > 0) {
-            return back()->with('error', 'Cannot delete this wood type because it is referenced in custom orders.');
-        }
-
-        $woodType->delete();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($woodType) {
+            $woodType->customOrders()->delete();
+            $woodType->delete();
+        });
 
         return back()->with('success', 'Wood type deleted successfully.');
     }

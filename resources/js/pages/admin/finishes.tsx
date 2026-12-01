@@ -58,9 +58,14 @@ export default function AdminFinishes({ finishes }: Props) {
         editForm.setData({ color_name: finish.color_name });
     };
 
-    const handleDelete = (id: number) => {
-        if (confirm('Are you sure you want to delete this finish?')) {
-            router.delete(`/admin/finishes/${id}`);
+    const handleDelete = (f: Finish) => {
+        const msg =
+            f.custom_orders_count > 0
+                ? `"${f.color_name}" is linked to ${f.custom_orders_count} customer order(s). Deleting it will also remove those linked orders. Are you sure you want to delete it?`
+                : `Are you sure you want to delete "${f.color_name}"?`;
+
+        if (confirm(msg)) {
+            router.delete(`/admin/finishes/${f.id}`, { preserveScroll: true });
         }
     };
 
@@ -130,10 +135,9 @@ export default function AdminFinishes({ finishes }: Props) {
                                                 Edit
                                             </Button>
                                             <Button
-                                                onClick={() => handleDelete(f.id)}
-                                                disabled={f.custom_orders_count > 0}
+                                                onClick={() => handleDelete(f)}
                                                 variant="destructive"
-                                                className="text-xs py-1 px-2.5 disabled:opacity-30"
+                                                className="text-xs py-1 px-2.5"
                                             >
                                                 <Trash2 className="h-3.5 w-3.5 mr-1" />
                                                 Delete

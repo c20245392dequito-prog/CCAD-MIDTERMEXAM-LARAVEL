@@ -42,11 +42,10 @@ class FinishManagementController extends Controller
 
     public function destroy(Finish $finish): RedirectResponse
     {
-        if ($finish->customOrders()->count() > 0) {
-            return back()->with('error', 'Cannot delete this finish color because it is referenced in custom orders.');
-        }
-
-        $finish->delete();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($finish) {
+            $finish->customOrders()->delete();
+            $finish->delete();
+        });
 
         return back()->with('success', 'Finish color deleted successfully.');
     }

@@ -282,6 +282,32 @@ class WoodcraftWorkflowTest extends TestCase
         \Illuminate\Support\Facades\Storage::disk('public')->assertExists($created->image_path);
     }
 
+    public function test_admin_can_delete_furniture_model_even_with_linked_orders(): void
+    {
+        $this->actingAs($this->admin);
+
+        $order = CustomOrder::create([
+            'user_id' => $this->customer->id,
+            'client_name' => 'Maria Customer',
+            'contact_email' => 'customer@example.com',
+            'furniture_model_id' => $this->model->id,
+            'wood_type_id' => $this->wood->id,
+            'finish_id' => $this->finish->id,
+            'custom_dimensions' => 'Length 150cm x Width 90cm',
+            'base_cost' => 10000,
+            'customization_fee' => 1300,
+            'deposit_paid' => 4520,
+            'total_price' => 11300,
+            'manufacturing_status' => 'Pending',
+        ]);
+
+        $this->delete("/admin/furniture-models/{$this->model->id}")
+            ->assertSessionHas('success');
+
+        $this->assertNull(FurnitureModel::find($this->model->id));
+        $this->assertNull(CustomOrder::find($order->id));
+    }
+
     public function test_admin_can_cancel_staff_account(): void
     {
         $pendingStaff = User::factory()->create([
