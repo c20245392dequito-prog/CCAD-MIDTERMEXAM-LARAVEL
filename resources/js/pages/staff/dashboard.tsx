@@ -1,16 +1,19 @@
 import AppLayout from '@/layouts/app-layout';
+import { ReportModal, type ReportPayload } from '@/components/report-modal';
 import { Button } from '@/components/ui/button';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     AlertCircle,
     CheckCircle2,
     Clock,
+    FileText,
     Hammer,
     Layers,
     Play,
     Ruler,
     Trees,
 } from 'lucide-react';
+import { useState } from 'react';
 
 type Order = {
     id: number;
@@ -21,6 +24,7 @@ type Order = {
     deposit_paid: string;
     deposit_verified: boolean;
     manufacturing_status: string;
+    created_at?: string;
     furniture_model?: { name: string };
     wood_type?: { name: string };
     finish?: { color_name: string };
@@ -33,6 +37,7 @@ type Props = {
     totalOrders: number;
     activeProduction: Order[];
     awaitingProduction: Order[];
+    allOrders?: Order[];
 };
 
 const money = (val: string | number) =>
@@ -49,7 +54,83 @@ export default function StaffDashboard({
     totalOrders,
     activeProduction,
     awaitingProduction,
+    allOrders = [],
 }: Props) {
+    const [activeReport, setActiveReport] = useState<ReportPayload | null>(null);
+
+    const openStaffReport = (type: 'pending' | 'production' | 'completed' | 'all') => {
+        const formatStatus = (s: string) => (s === 'In Production' ? 'Still on Customization' : s);
+        const mapOrderRow = (o: Order) => [
+            `#${o.id}`,
+            o.client_name,
+            o.furniture_model?.name ?? 'Standard Model',
+            `${o.wood_type?.name ?? '—'} / ${o.finish?.color_name ?? '—'}`,
+            o.custom_dimensions,
+            money(o.deposit_paid),
+            money(o.total_price),
+            formatStatus(o.manufacturing_status),
+        ];
+
+        const headers = ['Order ID', 'Client', 'Model', 'Wood & Finish', 'Dimensions', 'Deposit Paid', 'Total Price', 'Status'];
+
+        if (type === 'pending') {
+            const list = allOrders.filter((o) => o.manufacturing_status === 'Pending');
+            const qualifying = list.filter((o) => Number(o.deposit_paid) >= Number(o.total_price) * 0.4).length;
+            setActiveReport({
+                title: 'Awaiting Production Report',
+                subtitle: 'Pending orders requiring 40% deposit validation before workshop start',
+                filename: 'staff-awaiting-production-report.csv',
+                headers,
+                rows: list.map(mapOrderRow),
+                summary: [
+                    { label: 'Total Pending', value: String(list.length) },
+                    { label: '40% Met', value: String(qualifying) },
+                    { label: 'Under 40%', value: String(list.length - qualifying) },
+                ],
+            });
+        } else if (type === 'production') {
+            const list = allOrders.filter((o) => o.manufacturing_status === 'In Production');
+            setActiveReport({
+                title: 'Active in Workshop Report',
+                subtitle: 'Orders currently on customization (cutting, joinery, and sanding)',
+                filename: 'staff-active-workshop-report.csv',
+                headers,
+                rows: list.map(mapOrderRow),
+                summary: [
+                    { label: 'Active Pieces', value: String(list.length) },
+                    { label: 'Total Contract Value', value: money(list.reduce((s, o) => s + Number(o.total_price), 0)) },
+                ],
+            });
+        } else if (type === 'completed') {
+            const list = allOrders.filter((o) => o.manufacturing_status === 'Completed');
+            setActiveReport({
+                title: 'Completed Pieces Report',
+                subtitle: 'Finished custom furniture manufacturing orders',
+                filename: 'staff-completed-pieces-report.csv',
+                headers,
+                rows: list.map(mapOrderRow),
+                summary: [
+                    { label: 'Completed Pieces', value: String(list.length) },
+                    { label: 'Total Value Delivered', value: money(list.reduce((s, o) => s + Number(o.total_price), 0)) },
+                ],
+            });
+        } else {
+            setActiveReport({
+                title: 'Total Workshop Orders Report',
+                subtitle: 'All recorded custom furniture orders in the system',
+                filename: 'staff-total-orders-report.csv',
+                headers,
+                rows: allOrders.map(mapOrderRow),
+                summary: [
+                    { label: 'Total Orders', value: String(allOrders.length) },
+                    { label: 'Pending', value: String(pendingOrders) },
+                    { label: 'Active', value: String(productionOrders) },
+                    { label: 'Completed', value: String(completedOrders) },
+                ],
+            });
+        }
+    };
+
     const handleStatusUpdate = (orderId: number, newStatus: string) => {
         router.patch(`/staff/orders/${orderId}/status`, {
             manufacturing_status: newStatus,
@@ -90,9 +171,13 @@ export default function StaffDashboard({
                         </Link>
                     </div>
 
-                    {/* Operational Metric Cards */}
+                    {/* Operational Metric Cards (Clickable Reports) */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openStaffReport('pending')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-amber-500/70 hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Awaiting Production
@@ -102,10 +187,19 @@ export default function StaffDashboard({
                                 </div>
                             </div>
                             <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{pendingOrders}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Needs 40% deposit validation</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>Needs 40% deposit validation</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
 
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openStaffReport('production')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-blue-500/70 hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Active in Workshop
@@ -115,10 +209,19 @@ export default function StaffDashboard({
                                 </div>
                             </div>
                             <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{productionOrders}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Cutting, joinery, and sanding</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>Cutting, joinery, and sanding</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
 
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openStaffReport('completed')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-emerald-500/70 hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Completed Pieces
@@ -128,10 +231,19 @@ export default function StaffDashboard({
                                 </div>
                             </div>
                             <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{completedOrders}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Finished manufacturing</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>Finished manufacturing</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
 
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openStaffReport('all')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-[#1B4332] dark:hover:border-[#D4AF37] hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Total Orders
@@ -141,8 +253,13 @@ export default function StaffDashboard({
                                 </div>
                             </div>
                             <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{totalOrders}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">All recorded custom orders</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>All recorded custom orders</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
                     </div>
 
                     {/* Active Production Workshop Grid */}
@@ -284,6 +401,8 @@ export default function StaffDashboard({
                     </div>
                 </div>
             </div>
+
+            <ReportModal report={activeReport} onClose={() => setActiveReport(null)} />
         </AppLayout>
     );
 }

@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
+import { ReportModal, type ReportPayload } from '@/components/report-modal';
 import { Head, Link } from '@inertiajs/react';
 import {
     Armchair,
@@ -6,6 +7,7 @@ import {
     CheckCircle2,
     Clock,
     DollarSign,
+    FileText,
     Hammer,
     Layers,
     Palette,
@@ -13,11 +15,15 @@ import {
     Trees,
     Users,
 } from 'lucide-react';
+import { useState } from 'react';
 
 type Order = {
     id: number;
     client_name: string;
     contact_email: string;
+    custom_dimensions?: string;
+    base_cost?: string;
+    customization_fee?: string;
     total_price: string;
     deposit_paid: string;
     deposit_verified: boolean;
@@ -27,6 +33,24 @@ type Order = {
     wood_type?: { name: string };
     finish?: { color_name: string };
     verified_by?: { name: string };
+};
+
+type FurnitureModelItem = {
+    id: number;
+    name: string;
+    base_cost: string;
+    custom_orders_count: number;
+    created_at: string;
+};
+
+type UserRecord = {
+    id: number;
+    name: string;
+    email: string;
+    role: string;
+    approval_status?: string;
+    custom_orders_count?: number;
+    created_at: string;
 };
 
 type Props = {
@@ -41,6 +65,10 @@ type Props = {
     totalStaff: number;
     pendingStaffCount?: number;
     recentOrders: Order[];
+    allOrders?: Order[];
+    allFurnitureModels?: FurnitureModelItem[];
+    allCustomers?: UserRecord[];
+    allStaff?: UserRecord[];
 };
 
 const money = (val: string | number) =>
@@ -75,7 +103,161 @@ export default function AdminDashboard({
     totalStaff,
     pendingStaffCount = 0,
     recentOrders,
+    allOrders = [],
+    allFurnitureModels = [],
+    allCustomers = [],
+    allStaff = [],
 }: Props) {
+    const [activeReport, setActiveReport] = useState<ReportPayload | null>(null);
+
+    const openAdminReport = (
+        type:
+            | 'revenue'
+            | 'deposits'
+            | 'production'
+            | 'pending'
+            | 'completed'
+            | 'models'
+            | 'customers'
+            | 'staff'
+    ) => {
+        const formatStatus = (s: string) => (s === 'In Production' ? 'Still on Customization' : s);
+
+        if (type === 'revenue') {
+            setActiveReport({
+                title: 'Total Contract Revenue Report',
+                subtitle: 'Gross contract breakdown across all recorded custom orders',
+                filename: 'admin-contract-revenue-report.csv',
+                headers: ['Order ID', 'Client', 'Model', 'Base Cost', 'Custom Fee', 'Total Contract', 'Deposit Paid', 'Balance', 'Status'],
+                rows: allOrders.map((o) => [
+                    `#${o.id}`,
+                    o.client_name,
+                    o.furniture_model?.name ?? 'Standard Model',
+                    money(o.base_cost ?? 0),
+                    money(o.customization_fee ?? 0),
+                    money(o.total_price),
+                    money(o.deposit_paid),
+                    money(Math.max(0, Number(o.total_price) - Number(o.deposit_paid))),
+                    formatStatus(o.manufacturing_status),
+                ]),
+                summary: [
+                    { label: 'Total Orders', value: String(allOrders.length) },
+                    { label: 'Gross Revenue', value: money(totalRevenue) },
+                    { label: 'Deposits Collected', value: money(totalDeposits) },
+                    { label: 'Receivable Balance', value: money(Math.max(0, totalRevenue - totalDeposits)) },
+                ],
+            });
+        } else if (type === 'deposits') {
+            const verifiedSum = allOrders
+                .filter((o) => o.deposit_verified)
+                .reduce((s, o) => s + Number(o.deposit_paid), 0);
+            setActiveReport({
+                title: 'Deposits Collected & Verification Ledger',
+                subtitle: 'Customer deposit payments, 40% threshold checks, and verifier audit',
+                filename: 'admin-deposits-ledger-report.csv',
+                headers: ['Order ID', 'Client', 'Total Contract', '40% Required', 'Deposit Paid', 'Verification', 'Verified By'],
+                rows: allOrders.map((o) => [
+                    `#${o.id}`,
+                    o.client_name,
+                    money(o.total_price),
+                    money(Number(o.total_price) * 0.4),
+                    money(o.deposit_paid),
+                    o.deposit_verified ? 'Verified' : 'Unverified',
+                    o.verified_by?.name ?? '—',
+                ]),
+                summary: [
+                    { label: 'Total Recorded', value: money(totalDeposits) },
+                    { label: 'Verified Deposits', value: money(verifiedSum) },
+                    { label: 'Unverified Deposits', value: money(Math.max(0, totalDeposits - verifiedSum)) },
+                    { label: 'Verified Orders', value: String(allOrders.filter((o) => o.deposit_verified).length) },
+                ],
+            });
+        } else if (type === 'production' || type === 'pending' || type === 'completed') {
+            const statusMap = {
+                production: { status: 'In Production', title: 'Active In Workshop Report', sub: 'Orders currently in customization (40% threshold met)' },
+                pending: { status: 'Pending', title: 'Pending Orders Report', sub: 'Orders awaiting deposit verification & approval' },
+                completed: { status: 'Completed', title: 'Completed Orders Report', sub: 'Finished custom furniture manufacturing orders' },
+            }[type];
+            const filtered = allOrders.filter((o) => o.manufacturing_status === statusMap.status);
+            setActiveReport({
+                title: statusMap.title,
+                subtitle: statusMap.sub,
+                filename: `admin-${type}-orders-report.csv`,
+                headers: ['Order ID', 'Client', 'Email', 'Model', 'Wood & Finish', 'Total Price', 'Deposit Paid', 'Status'],
+                rows: filtered.map((o) => [
+                    `#${o.id}`,
+                    o.client_name,
+                    o.contact_email,
+                    o.furniture_model?.name ?? 'Standard Model',
+                    `${o.wood_type?.name ?? '—'} / ${o.finish?.color_name ?? '—'}`,
+                    money(o.total_price),
+                    money(o.deposit_paid),
+                    formatStatus(o.manufacturing_status),
+                ]),
+                summary: [
+                    { label: 'Matching Orders', value: String(filtered.length) },
+                    { label: 'Contract Value', value: money(filtered.reduce((s, o) => s + Number(o.total_price), 0)) },
+                    { label: 'Deposits Paid', value: money(filtered.reduce((s, o) => s + Number(o.deposit_paid), 0)) },
+                ],
+            });
+        } else if (type === 'models') {
+            setActiveReport({
+                title: 'Furniture Models Catalog Report',
+                subtitle: 'All baseline furniture designs, base costs, and order demand',
+                filename: 'admin-furniture-models-report.csv',
+                headers: ['Model ID', 'Model Name', 'Base Cost', 'Linked Orders', 'Created Date'],
+                rows: allFurnitureModels.map((m) => [
+                    `#${m.id}`,
+                    m.name,
+                    money(m.base_cost),
+                    m.custom_orders_count,
+                    new Date(m.created_at).toLocaleDateString('en-PH', { dateStyle: 'medium' }),
+                ]),
+                summary: [
+                    { label: 'Total Models', value: String(allFurnitureModels.length) },
+                    { label: 'Total Linked Orders', value: String(allFurnitureModels.reduce((s, m) => s + m.custom_orders_count, 0)) },
+                ],
+            });
+        } else if (type === 'customers') {
+            setActiveReport({
+                title: 'Registered Clients Report',
+                subtitle: 'All registered customer accounts and order activity',
+                filename: 'admin-registered-clients-report.csv',
+                headers: ['User ID', 'Client Name', 'Email Address', 'Orders Placed', 'Joined Date'],
+                rows: allCustomers.map((c) => [
+                    `#${c.id}`,
+                    c.name,
+                    c.email,
+                    c.custom_orders_count ?? 0,
+                    new Date(c.created_at).toLocaleDateString('en-PH', { dateStyle: 'medium' }),
+                ]),
+                summary: [
+                    { label: 'Total Clients', value: String(allCustomers.length) },
+                    { label: 'Active Buyers', value: String(allCustomers.filter((c) => (c.custom_orders_count ?? 0) > 0).length) },
+                ],
+            });
+        } else {
+            setActiveReport({
+                title: 'Workshop Staff Roster Report',
+                subtitle: 'All production staff accounts and approval statuses',
+                filename: 'admin-workshop-staff-report.csv',
+                headers: ['Staff ID', 'Name', 'Email Address', 'Approval Status', 'Registered Date'],
+                rows: allStaff.map((s) => [
+                    `#${s.id}`,
+                    s.name,
+                    s.email,
+                    (s.approval_status ?? 'approved').toUpperCase(),
+                    new Date(s.created_at).toLocaleDateString('en-PH', { dateStyle: 'medium' }),
+                ]),
+                summary: [
+                    { label: 'Total Staff', value: String(allStaff.length) },
+                    { label: 'Approved', value: String(allStaff.filter((s) => (s.approval_status ?? 'approved') === 'approved').length) },
+                    { label: 'Pending', value: String(allStaff.filter((s) => s.approval_status === 'pending').length) },
+                ],
+            });
+        }
+    };
+
     return (
         <AppLayout
             breadcrumbs={[
@@ -150,9 +332,13 @@ export default function AdminDashboard({
                         </div>
                     )}
 
-                    {/* Financial & Order Metric Cards */}
+                    {/* Financial & Order Metric Cards (Clickable Reports) */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="rounded-2xl border border-[#1B4332]/30 dark:border-[#34A874]/40 bg-[#12211A] dark:bg-[#16261E] p-6 text-white shadow-md">
+                        <button
+                            type="button"
+                            onClick={() => openAdminReport('revenue')}
+                            className="text-left rounded-2xl border border-[#1B4332]/30 dark:border-[#34A874]/40 bg-[#12211A] dark:bg-[#16261E] p-6 text-white shadow-md hover:ring-2 hover:ring-[#D4AF37] transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#B68D40] dark:text-[#D4AF37]">
                                     Total Contract Revenue
@@ -160,10 +346,19 @@ export default function AdminDashboard({
                                 <DollarSign className="h-5 w-5 text-[#B68D40] dark:text-[#D4AF37]" />
                             </div>
                             <p className="mt-3 font-mono text-3xl font-bold text-white">{money(totalRevenue)}</p>
-                            <p className="mt-1 text-xs text-[#B68D40] dark:text-[#D4AF37]">Total gross value of custom orders</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#B68D40] dark:text-[#D4AF37]">
+                                <span>Total gross value of custom orders</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
 
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openAdminReport('deposits')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-emerald-500/70 hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Deposits Collected
@@ -171,10 +366,19 @@ export default function AdminDashboard({
                                 <CheckCircle2 className="h-5 w-5 text-emerald-600" />
                             </div>
                             <p className="mt-3 font-mono text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{money(totalDeposits)}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Recorded customer deposits</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>Recorded customer deposits</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
 
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openAdminReport('production')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-blue-500/70 hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Active In Workshop
@@ -182,10 +386,19 @@ export default function AdminDashboard({
                                 <Hammer className="h-5 w-5 text-blue-600" />
                             </div>
                             <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{productionOrders}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Orders meeting 40% threshold</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>Orders meeting 40% threshold</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
 
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openAdminReport('pending')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-amber-500/70 hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Pending Orders
@@ -193,28 +406,61 @@ export default function AdminDashboard({
                                 <Clock className="h-5 w-5 text-amber-600" />
                             </div>
                             <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{pendingOrders}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Awaiting deposit approval</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>Awaiting deposit approval</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
                     </div>
 
-                    {/* Operational Secondary Metrics */}
+                    {/* Operational Secondary Metrics (Clickable Reports) */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        <div className="rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4">
-                            <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Completed Orders</span>
+                        <button
+                            type="button"
+                            onClick={() => openAdminReport('completed')}
+                            className="text-left rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4 hover:border-emerald-500/70 hover:shadow-md transition cursor-pointer group"
+                        >
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Completed Orders</span>
+                                <FileText className="h-3.5 w-3.5 text-[#1B4332] dark:text-[#D4AF37] opacity-60 group-hover:opacity-100" />
+                            </div>
                             <p className="mt-1 text-2xl font-bold text-[#161614] dark:text-[#F4F4F0]">{completedOrders}</p>
-                        </div>
-                        <div className="rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4">
-                            <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Furniture Models</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => openAdminReport('models')}
+                            className="text-left rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4 hover:border-[#1B4332] dark:hover:border-[#D4AF37] hover:shadow-md transition cursor-pointer group"
+                        >
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Furniture Models</span>
+                                <FileText className="h-3.5 w-3.5 text-[#1B4332] dark:text-[#D4AF37] opacity-60 group-hover:opacity-100" />
+                            </div>
                             <p className="mt-1 text-2xl font-bold text-[#161614] dark:text-[#F4F4F0]">{totalFurniture}</p>
-                        </div>
-                        <div className="rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4">
-                            <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Registered Clients</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => openAdminReport('customers')}
+                            className="text-left rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4 hover:border-[#1B4332] dark:hover:border-[#D4AF37] hover:shadow-md transition cursor-pointer group"
+                        >
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Registered Clients</span>
+                                <FileText className="h-3.5 w-3.5 text-[#1B4332] dark:text-[#D4AF37] opacity-60 group-hover:opacity-100" />
+                            </div>
                             <p className="mt-1 text-2xl font-bold text-[#161614] dark:text-[#F4F4F0]">{totalCustomers}</p>
-                        </div>
-                        <div className="rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4">
-                            <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Workshop Staff</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => openAdminReport('staff')}
+                            className="text-left rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-4 hover:border-[#1B4332] dark:hover:border-[#D4AF37] hover:shadow-md transition cursor-pointer group"
+                        >
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-semibold uppercase text-[#1B4332] dark:text-[#D4AF37]">Workshop Staff</span>
+                                <FileText className="h-3.5 w-3.5 text-[#1B4332] dark:text-[#D4AF37] opacity-60 group-hover:opacity-100" />
+                            </div>
                             <p className="mt-1 text-2xl font-bold text-[#161614] dark:text-[#F4F4F0]">{totalStaff}</p>
-                        </div>
+                        </button>
                     </div>
 
                     {/* Recent Orders Overview */}
@@ -331,6 +577,8 @@ export default function AdminDashboard({
                     </div>
                 </div>
             </div>
+
+            <ReportModal report={activeReport} onClose={() => setActiveReport(null)} />
         </AppLayout>
     );
 }

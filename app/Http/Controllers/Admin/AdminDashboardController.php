@@ -39,6 +39,23 @@ class AdminDashboardController extends Controller
             ->take(6)
             ->get();
 
+        $allOrders = CustomOrder::with(['furnitureModel', 'woodType', 'finish', 'user', 'verifiedBy'])
+            ->latest()
+            ->get();
+
+        $allFurnitureModels = FurnitureModel::withCount('customOrders')
+            ->latest()
+            ->get();
+
+        $allCustomers = User::where('role', 'customer')
+            ->withCount('customOrders')
+            ->latest()
+            ->get(['id', 'name', 'email', 'role', 'approval_status', 'created_at']);
+
+        $allStaff = User::where('role', 'staff')
+            ->latest()
+            ->get(['id', 'name', 'email', 'role', 'approval_status', 'created_at']);
+
         return Inertia::render('admin/dashboard', [
             'totalOrders' => $totalOrders,
             'pendingOrders' => $pendingOrders,
@@ -51,6 +68,10 @@ class AdminDashboardController extends Controller
             'totalStaff' => $totalStaff,
             'pendingStaffCount' => $pendingStaffCount,
             'recentOrders' => $recentOrders,
+            'allOrders' => $allOrders,
+            'allFurnitureModels' => $allFurnitureModels,
+            'allCustomers' => $allCustomers,
+            'allStaff' => $allStaff,
         ]);
     }
 

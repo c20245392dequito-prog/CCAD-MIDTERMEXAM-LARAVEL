@@ -35,6 +35,10 @@ class StaffDashboardController extends Controller
             ->take(6)
             ->get();
 
+        $allOrders = CustomOrder::with(['furnitureModel', 'woodType', 'finish', 'user'])
+            ->latest()
+            ->get();
+
         return Inertia::render('staff/dashboard', [
             'pendingOrders' => $pendingOrders,
             'productionOrders' => $productionOrders,
@@ -42,6 +46,7 @@ class StaffDashboardController extends Controller
             'totalOrders' => $totalOrders,
             'activeProduction' => $activeProduction,
             'awaitingProduction' => $awaitingProduction,
+            'allOrders' => $allOrders,
         ]);
     }
 
