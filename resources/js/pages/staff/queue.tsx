@@ -1,15 +1,20 @@
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
-import { Head, Link, router } from '@inertiajs/react';
+import { Input } from '@/components/ui/input';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
     CheckCircle2,
+    DollarSign,
     Hammer,
     Play,
     Ruler,
     Search,
+    ShieldCheck,
     Trees,
+    X,
 } from 'lucide-react';
+import { useState } from 'react';
 
 type Order = {
     id: number;
@@ -61,6 +66,11 @@ const getStatusLabel = (status: string) => {
 };
 
 export default function StaffQueue({ orders, currentFilter }: Props) {
+    const { errors } = usePage<{ errors: Record<string, string> }>().props;
+    const [verifyingOrder, setVerifyingOrder] = useState<Order | null>(null);
+    const [depositAmount, setDepositAmount] = useState<string>('');
+    const [isSubmittingDeposit, setIsSubmittingDeposit] = useState(false);
+
     const handleStatusUpdate = (orderId: number, newStatus: string) => {
         router.patch(
             `/staff/orders/${orderId}/status`,
@@ -68,6 +78,34 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                 manufacturing_status: newStatus,
             },
             { preserveScroll: true }
+        );
+    };
+
+    const openDepositModal = (order: Order) => {
+        setVerifyingOrder(order);
+        setDepositAmount(order.deposit_paid || String(Number(order.total_price) * 0.4));
+    };
+
+    const submitDepositVerification = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!verifyingOrder || isSubmittingDeposit) return;
+
+        setIsSubmittingDeposit(true);
+        router.patch(
+            `/staff/orders/${verifyingOrder.id}/deposit`,
+            {
+                deposit_paid: depositAmount,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setVerifyingOrder(null);
+                    setDepositAmount('');
+                },
+                onFinish: () => {
+                    setIsSubmittingDeposit(false);
+                },
+            }
         );
     };
 
@@ -180,11 +218,25 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4 text-right space-x-2">
-                                                        {order.manufacturing_status === 'Pending' && (
+                                                        {!order.deposit_verified && order.manufacturing_status !== 'Cancelled' ? (
+                                                            <Button
+                                                                onClick={() => openDepositModal(order)}
+                                                                className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#122D21] dark:hover:bg-[#34A874] text-white text-xs py-1 px-2.5 rounded-lg"
+                                                            >
+                                                                <DollarSign className="h-3.5 w-3.5 mr-1" />
+                                                                Verify Deposit
+                                                            </Button>
+                                                        ) : order.deposit_verified ? (
+                                                            <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 select-none">
+                                                                <ShieldCheck className="h-3.5 w-3.5" />
+                                                                Deposit Verified
+                                                            </span>
+                                                        ) : null}
+
+                                                        {order.manufacturing_status === 'Pending' && qualifies && (
                                                             <Button
                                                                 onClick={() => handleStatusUpdate(order.id, 'In Production')}
-                                                                disabled={!qualifies}
-                                                                className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#122D21] dark:hover:bg-[#34A874] text-white text-xs py-1 px-3 rounded-lg disabled:opacity-40"
+                                                                className="bg-blue-600 hover:bg-blue-700 text-white text-xs py-1 px-3 rounded-lg"
                                                             >
                                                                 <Play className="h-3 w-3 mr-1" />
                                                                 Start Customization
@@ -222,6 +274,77 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                     </div>
                 </div>
             </div>
+
+            {/* Staff Deposit Verification Modal */}
+            {verifyingOrder && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+                    <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#181B19] p-6 shadow-2xl border border-[#E5E0D8] dark:border-[#2A2F2C]">
+                        <div className="flex items-center justify-between border-b border-[#E5E0D8] dark:border-[#2A2F2C] pb-3">
+                            <div className="flex items-center gap-2">
+                                <ShieldCheck className="h-5 w-5 text-[#1B4332] dark:text-[#D4AF37]" />
+                                <h3 className="font-serif font-bold text-lg text-[#161614] dark:text-[#F4F4F0]">
+                                    Verify Customer Deposit
+                                </h3>
+                            </div>
+                            <button
+                                onClick={() => setVerifyingOrder(null)}
+                                className="text-[#1B4332] dark:text-[#D4AF37] hover:text-[#161614] dark:hover:text-[#F4F4F0]"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={submitDepositVerification} className="mt-4 space-y-4">
+                            <div className="rounded-xl bg-[#FAF9F6] dark:bg-[#0F1110] p-3 text-xs space-y-1">
+                                <div><span className="font-semibold">Order:</span> #{verifyingOrder.id} &bull; {verifyingOrder.furniture_model?.name}</div>
+                                <div><span className="font-semibold">Client:</span> {verifyingOrder.client_name}</div>
+                                <div><span className="font-semibold">Total Contract Price:</span> {money(verifyingOrder.total_price)}</div>
+                                <div className="text-[#1B4332] dark:text-[#D4AF37] font-bold">
+                                    Required 40% Minimum Deposit: {money(Number(verifyingOrder.total_price) * 0.40)}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0] mb-1">
+                                    Verified Deposit Amount (₱)
+                                </label>
+                                <Input
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    required
+                                    value={depositAmount}
+                                    onChange={(e) => setDepositAmount(e.target.value)}
+                                    className="border-[#E5E0D8] dark:border-[#2A2F2C]"
+                                />
+                                {errors?.deposit_paid && (
+                                    <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+                                        {errors.deposit_paid}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="flex justify-end gap-2 pt-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setVerifyingOrder(null)}
+                                    className="border-[#E5E0D8] dark:border-[#2A2F2C] text-[#1B4332] dark:text-[#D4AF37]"
+                                >
+                                    Cancel
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    disabled={isSubmittingDeposit}
+                                    className="bg-[#1B4332] dark:bg-[#2D6A4F] hover:bg-[#122D21] dark:hover:bg-[#34A874] text-white"
+                                >
+                                    {isSubmittingDeposit ? 'Verifying...' : 'Confirm & Mark Verified'}
+                                </Button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </AppLayout>
     );
 }

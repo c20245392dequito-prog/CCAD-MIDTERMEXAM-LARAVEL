@@ -69,6 +69,25 @@ class StaffDashboardController extends Controller
         ]);
     }
 
+    public function verifyDeposit(Request $request, CustomOrder $customOrder): RedirectResponse
+    {
+        $validated = $request->validate([
+            'deposit_paid' => 'required|numeric|min:0',
+        ]);
+
+        $updatedOrder = $this->service->verifyDeposit(
+            $customOrder,
+            (float) $validated['deposit_paid'],
+            \Illuminate\Support\Facades\Auth::id()
+        );
+
+        $statusLabel = $updatedOrder->manufacturing_status === 'In Production'
+            ? 'Still on Customization'
+            : $updatedOrder->manufacturing_status;
+
+        return back()->with('success', "Deposit for Order #{$customOrder->id} verified! Order status is now [{$statusLabel}].");
+    }
+
     public function updateStatus(Request $request, CustomOrder $customOrder): RedirectResponse
     {
         $validated = $request->validate([

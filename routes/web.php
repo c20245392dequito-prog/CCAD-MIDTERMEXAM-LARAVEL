@@ -64,6 +64,7 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
 Route::middleware(['auth', 'role:staff,admin'])->prefix('staff')->name('staff.')->group(function () {
     Route::get('/dashboard', [StaffDashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('/orders', [StaffDashboardController::class, 'queue'])->name('orders');
+    Route::patch('/orders/{customOrder}/deposit', [StaffDashboardController::class, 'verifyDeposit'])->name('orders.deposit');
     Route::patch('/orders/{customOrder}/status', [StaffDashboardController::class, 'updateStatus'])->name('orders.status');
 });
 

@@ -41,6 +41,11 @@ class CustomerPortalController extends Controller
             ->take(5)
             ->get();
 
+        $allOrders = (clone $ordersQuery)
+            ->with(['furnitureModel', 'woodType', 'finish'])
+            ->latest()
+            ->get();
+
         $featuredModels = FurnitureModel::latest()->take(3)->get();
 
         return Inertia::render('customer/dashboard', [
@@ -49,6 +54,7 @@ class CustomerPortalController extends Controller
             'productionOrders' => $productionOrders,
             'completedOrders' => $completedOrders,
             'recentOrders' => $recentOrders,
+            'allOrders' => $allOrders,
             'featuredModels' => $featuredModels,
         ]);
     }

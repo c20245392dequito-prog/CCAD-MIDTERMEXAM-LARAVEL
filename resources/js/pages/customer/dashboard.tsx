@@ -1,9 +1,11 @@
 import AppLayout from '@/layouts/app-layout';
 import { FurnitureImage } from '@/components/furniture-image';
+import { ReportModal, type ReportPayload } from '@/components/report-modal';
 import { Head, Link } from '@inertiajs/react';
 import {
     Armchair,
     Clock,
+    FileText,
     Hammer,
     Plus,
     Sparkles,
@@ -11,6 +13,7 @@ import {
     ArrowRight,
     Eye,
 } from 'lucide-react';
+import { useState } from 'react';
 
 type Order = {
     id: number;
@@ -42,6 +45,7 @@ type Props = {
     productionOrders: number;
     completedOrders: number;
     recentOrders: Order[];
+    allOrders?: Order[];
     featuredModels: FurnitureModel[];
 };
 
@@ -71,8 +75,66 @@ export default function CustomerDashboard({
     productionOrders,
     completedOrders,
     recentOrders,
+    allOrders = [],
     featuredModels,
 }: Props) {
+    const [activeReport, setActiveReport] = useState<ReportPayload | null>(null);
+
+    const openCustomerReport = (type: 'all' | 'pending' | 'production' | 'completed') => {
+        const formatStatus = (s: string) => (s === 'In Production' ? 'Still on Customization' : s);
+        const headers = ['Order ID', 'Furniture Model', 'Wood & Finish', 'Dimensions', 'Deposit Paid', 'Total Price', 'Deposit Status', 'Order Status'];
+        const mapRow = (o: Order) => [
+            `#${o.id}`,
+            o.furniture_model?.name ?? 'Standard Model',
+            `${o.wood_type?.name ?? '—'} / ${o.finish?.color_name ?? '—'}`,
+            o.custom_dimensions,
+            money(o.deposit_paid),
+            money(o.total_price),
+            o.deposit_verified ? 'Verified' : 'Pending Verification',
+            formatStatus(o.manufacturing_status),
+        ];
+
+        const config = {
+            all: {
+                list: allOrders,
+                title: 'My Custom Orders Summary',
+                sub: 'All bespoke furniture orders placed under your account',
+                file: 'my-total-orders-report.csv',
+            },
+            pending: {
+                list: allOrders.filter((o) => o.manufacturing_status === 'Pending'),
+                title: 'Pending Review Orders',
+                sub: 'Orders awaiting 40% deposit verification',
+                file: 'my-pending-orders-report.csv',
+            },
+            production: {
+                list: allOrders.filter((o) => o.manufacturing_status === 'In Production'),
+                title: 'Still on Customization Orders',
+                sub: 'Pieces currently being crafted in the workshop',
+                file: 'my-active-customization-report.csv',
+            },
+            completed: {
+                list: allOrders.filter((o) => o.manufacturing_status === 'Completed'),
+                title: 'Completed Furniture Orders',
+                sub: 'Finished custom pieces ready or delivered',
+                file: 'my-completed-orders-report.csv',
+            },
+        }[type];
+
+        setActiveReport({
+            title: config.title,
+            subtitle: config.sub,
+            filename: config.file,
+            headers,
+            rows: config.list.map(mapRow),
+            summary: [
+                { label: 'Orders', value: String(config.list.length) },
+                { label: 'Total Value', value: money(config.list.reduce((s, o) => s + Number(o.total_price), 0)) },
+                { label: 'Deposits Paid', value: money(config.list.reduce((s, o) => s + Number(o.deposit_paid), 0)) },
+            ],
+        });
+    };
+
     return (
         <AppLayout
             breadcrumbs={[
@@ -121,9 +183,13 @@ export default function CustomerDashboard({
                         </div>
                     </div>
 
-                    {/* Quick Metric Cards */}
+                    {/* Quick Metric Cards (Clickable Reports) */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openCustomerReport('all')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-[#1B4332] dark:hover:border-[#D4AF37] hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Total Orders
@@ -133,10 +199,19 @@ export default function CustomerDashboard({
                                 </div>
                             </div>
                             <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{totalOrders}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Placed under your account</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>Placed under your account</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
 
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openCustomerReport('pending')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-amber-500/70 hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Pending Review
@@ -146,23 +221,41 @@ export default function CustomerDashboard({
                                 </div>
                             </div>
                             <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{pendingOrders}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Awaiting deposit verification</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>Awaiting deposit verification</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
 
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openCustomerReport('production')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-blue-500/70 hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
-                                    In Production
+                                    Still on Customization
                                 </span>
                                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
                                     <Hammer className="h-5 w-5" />
                                 </div>
                             </div>
                             <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{productionOrders}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Active in workshop</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>Active in workshop</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
 
-                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm">
+                        <button
+                            type="button"
+                            onClick={() => openCustomerReport('completed')}
+                            className="text-left rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 shadow-sm hover:border-emerald-500/70 hover:shadow-md transition cursor-pointer group"
+                        >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:text-[#D4AF37]">
                                     Completed
@@ -172,8 +265,13 @@ export default function CustomerDashboard({
                                 </div>
                             </div>
                             <p className="mt-3 text-3xl font-bold text-[#161614] dark:text-[#F4F4F0]">{completedOrders}</p>
-                            <p className="mt-1 text-xs text-[#1B4332] dark:text-[#D4AF37]">Ready or delivered</p>
-                        </div>
+                            <div className="mt-1 flex items-center justify-between text-xs text-[#1B4332] dark:text-[#D4AF37]">
+                                <span>Ready or delivered</span>
+                                <span className="inline-flex items-center gap-1 font-semibold opacity-75 group-hover:opacity-100">
+                                    <FileText className="h-3 w-3" /> Report
+                                </span>
+                            </div>
+                        </button>
                     </div>
 
                     {/* Recent Orders Section */}
@@ -323,6 +421,8 @@ export default function CustomerDashboard({
                     </div>
                 </div>
             </div>
+
+            <ReportModal report={activeReport} onClose={() => setActiveReport(null)} />
         </AppLayout>
     );
 }
