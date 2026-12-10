@@ -80,7 +80,7 @@ class AdminDashboardController extends Controller
         $status = $request->query('status');
         $search = $request->query('search');
 
-        $query = CustomOrder::with(['furnitureModel', 'woodType', 'finish', 'user', 'verifiedBy'])
+        $query = CustomOrder::with(['furnitureModel', 'woodType', 'finish', 'user', 'verifiedBy', 'payments.recordedBy'])
             ->latest();
 
         if ($status && in_array($status, ['Pending', 'In Production', 'Completed', 'Cancelled'], true)) {
@@ -126,12 +126,38 @@ class AdminDashboardController extends Controller
     public function updateStatus(Request $request, CustomOrder $customOrder): RedirectResponse
     {
         $validated = $request->validate([
-            'manufacturing_status' => 'required|string|in:Pending,In Production,Completed,Cancelled',
+            'manufacturing_status' => 'required|string|in:Pending,In Production,Completed,Cancelled,Delivered',
         ]);
 
         $this->service->updateStatus($customOrder, $validated['manufacturing_status']);
 
         return back()->with('success', "Order #{$customOrder->id} status updated to [{$validated['manufacturing_status']}].");
+    }
+
+    public function collectPayment(Request $request, CustomOrder $customOrder): RedirectResponse
+    {
+        $validated = $request->validate([
+            'amount'           => 'required|numeric|min:0.01',
+            'payment_method'   => 'required|string|max:100',
+            'reference_notes'  => 'nullable|string|max:500',
+        ]);
+
+        $this->service->collectPayment(
+            $customOrder,
+            (float) $validated['amount'],
+            $validated['payment_method'],
+            $validated['reference_notes'] ?? null,
+            Auth::id()
+        );
+
+        return back()->with('success', "Payment of ₱" . number_format($validated['amount'], 2) . " recorded for Order #{$customOrder->id}.");
+    }
+
+    public function markDelivered(Request $request, CustomOrder $customOrder): RedirectResponse
+    {
+        $this->service->markDelivered($customOrder);
+
+        return back()->with('success', "Order #{$customOrder->id} has been marked as Delivered.");
     }
 
     public function users(): Response
@@ -196,7 +222,8 @@ class AdminDashboardController extends Controller
         }
 
         $user->update($updateData);
+        $user->refresh();
 
-        return back()->with('success', "Updated user '{$user->name}' to role [{$validated['role']}] with status [{$user->approval_status}].");
+        return back()->with('success', "Updated user '{$user->name}' to role [{$user->role}] with status [{$user->approval_status}].");
     }
 }

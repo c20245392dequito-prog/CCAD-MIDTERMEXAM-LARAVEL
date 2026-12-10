@@ -1,4 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
+import { Pagination } from '@/components/pagination';
+import { CollectPaymentModal, type PaymentOrder } from '@/components/collect-payment-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Head, Link, router, usePage } from '@inertiajs/react';
@@ -11,6 +13,7 @@ import {
     Ruler,
     Search,
     ShieldCheck,
+    Truck,
     Trees,
     X,
 } from 'lucide-react';
@@ -20,15 +23,26 @@ type Order = {
     id: number;
     client_name: string;
     contact_email: string;
+    contact_number?: string;
     custom_dimensions: string;
     total_price: string;
     deposit_paid: string;
+    total_amount_paid: string;
+    payment_status: string;
     deposit_verified: boolean;
     manufacturing_status: string;
     created_at: string;
     furniture_model?: { name: string };
     wood_type?: { name: string };
     finish?: { color_name: string };
+    payments?: {
+        id: number;
+        amount: string;
+        payment_method: string;
+        reference_notes: string | null;
+        created_at: string;
+        recorded_by?: { name: string };
+    }[];
 };
 
 type Props = {
@@ -70,6 +84,7 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
     const [verifyingOrder, setVerifyingOrder] = useState<Order | null>(null);
     const [depositAmount, setDepositAmount] = useState<string>('');
     const [isSubmittingDeposit, setIsSubmittingDeposit] = useState(false);
+    const [paymentOrder, setPaymentOrder] = useState<Order | null>(null);
 
     const handleStatusUpdate = (orderId: number, newStatus: string) => {
         router.patch(
@@ -218,6 +233,7 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4 text-right space-x-2">
+                                                        {/* Verify Deposit first — shown when not yet verified and not cancelled */}
                                                         {!order.deposit_verified && order.manufacturing_status !== 'Cancelled' ? (
                                                             <Button
                                                                 onClick={() => openDepositModal(order)}
@@ -233,7 +249,8 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                                                             </span>
                                                         ) : null}
 
-                                                        {order.manufacturing_status === 'Pending' && qualifies && (
+                                                        {/* Start Customization — only after deposit_verified, still Pending */}
+                                                        {order.manufacturing_status === 'Pending' && order.deposit_verified && (
                                                             <Button
                                                                 onClick={() => handleStatusUpdate(order.id, 'In Production')}
                                                                 className="bg-blue-600 hover:bg-blue-700 text-white text-xs py-1 px-3 rounded-lg"
@@ -241,6 +258,14 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                                                                 <Play className="h-3 w-3 mr-1" />
                                                                 Start Customization
                                                             </Button>
+                                                        )}
+
+                                                        {/* Hint: amount qualifies but awaiting official verification */}
+                                                        {order.manufacturing_status === 'Pending' && qualifies && !order.deposit_verified && (
+                                                            <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300 select-none">
+                                                                <AlertCircle className="h-3 w-3" />
+                                                                Verify to Start
+                                                            </span>
                                                         )}
                                                         {order.manufacturing_status === 'In Production' && (
                                                             <div className="inline-flex items-center gap-2">
@@ -257,11 +282,29 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                                                                 </Button>
                                                             </div>
                                                         )}
-                                                        {order.manufacturing_status === 'Completed' && (
-                                                            <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                                                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                                                Completed
-                                                            </span>
+                                                        {/* Collect Remaining Balance — Completed + balance > 0 */}
+                                                        {order.manufacturing_status === 'Completed' &&
+                                                            Math.max(0, Number(order.total_price) - Number(order.total_amount_paid)) > 0.001 &&
+                                                            order.deposit_verified && (
+                                                            <Button
+                                                                onClick={() => setPaymentOrder(order)}
+                                                                className="bg-purple-700 hover:bg-purple-800 text-white text-xs py-1 px-2.5 rounded-lg"
+                                                            >
+                                                                <DollarSign className="h-3 w-3 mr-1" />
+                                                                Collect Balance
+                                                            </Button>
+                                                        )}
+
+                                                        {/* Mark Delivered — Completed + Fully Paid */}
+                                                        {order.manufacturing_status === 'Completed' &&
+                                                            order.payment_status === 'Fully Paid' && (
+                                                            <Button
+                                                                onClick={() => setPaymentOrder(order)}
+                                                                className="bg-purple-700 hover:bg-purple-800 text-white text-xs py-1 px-3 rounded-lg"
+                                                            >
+                                                                <Truck className="h-3 w-3 mr-1" />
+                                                                Mark Delivered
+                                                            </Button>
                                                         )}
                                                     </td>
                                                 </tr>
@@ -271,6 +314,7 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                                 </table>
                             </div>
                         )}
+                        <Pagination links={orders.links} className="border-t border-[#E5E0D8] dark:border-[#2A2F2C] px-4" />
                     </div>
                 </div>
             </div>
@@ -345,6 +389,12 @@ export default function StaffQueue({ orders, currentFilter }: Props) {
                     </div>
                 </div>
             )}
+            {/* Collect Payment Modal */}
+            <CollectPaymentModal
+                order={paymentOrder as PaymentOrder | null}
+                portal="staff"
+                onClose={() => setPaymentOrder(null)}
+            />
         </AppLayout>
     );
 }

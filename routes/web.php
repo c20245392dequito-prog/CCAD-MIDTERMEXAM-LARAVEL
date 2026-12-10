@@ -66,6 +66,8 @@ Route::middleware(['auth', 'role:staff,admin'])->prefix('staff')->name('staff.')
     Route::get('/orders', [StaffDashboardController::class, 'queue'])->name('orders');
     Route::patch('/orders/{customOrder}/deposit', [StaffDashboardController::class, 'verifyDeposit'])->name('orders.deposit');
     Route::patch('/orders/{customOrder}/status', [StaffDashboardController::class, 'updateStatus'])->name('orders.status');
+    Route::post('/orders/{customOrder}/payment', [StaffDashboardController::class, 'collectPayment'])->name('orders.payment');
+    Route::patch('/orders/{customOrder}/deliver', [StaffDashboardController::class, 'markDelivered'])->name('orders.deliver');
 });
 
 // Administrator Management Portal (Strictly Admin Only)
@@ -74,6 +76,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/orders', [AdminDashboardController::class, 'orders'])->name('orders');
     Route::patch('/orders/{customOrder}/deposit', [AdminDashboardController::class, 'verifyDeposit'])->name('orders.deposit');
     Route::patch('/orders/{customOrder}/status', [AdminDashboardController::class, 'updateStatus'])->name('orders.status');
+    Route::post('/orders/{customOrder}/payment', [AdminDashboardController::class, 'collectPayment'])->name('orders.payment');
+    Route::patch('/orders/{customOrder}/deliver', [AdminDashboardController::class, 'markDelivered'])->name('orders.deliver');
 
     // Furniture Models Management
     Route::get('/furniture-models', [FurnitureModelManagementController::class, 'index'])->name('furniture-models.index');

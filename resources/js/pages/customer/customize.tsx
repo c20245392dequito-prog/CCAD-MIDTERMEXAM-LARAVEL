@@ -165,6 +165,8 @@ export default function CustomerCustomize({
     const { data, setData, post, processing, errors } = useForm({
         client_name: user.name || '',
         contact_email: user.email || '',
+        contact_number: '',
+        delivery_address: '',
         furniture_model_id: initialModel ? String(initialModel.id) : '',
         wood_type_id: initialWood ? String(initialWood.id) : '',
         finish_id: initialFinish ? String(initialFinish.id) : '',
@@ -707,7 +709,7 @@ export default function CustomerCustomize({
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <Label htmlFor="client_name" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
-                                            Client Full Name
+                                            Client Full Name <span className="text-rose-500">*</span>
                                         </Label>
                                         <Input
                                             id="client_name"
@@ -722,7 +724,7 @@ export default function CustomerCustomize({
 
                                     <div>
                                         <Label htmlFor="contact_email" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
-                                            Contact Email (For Live Tracking)
+                                            Contact Email <span className="text-rose-500">*</span>
                                         </Label>
                                         <Input
                                             id="contact_email"
@@ -734,6 +736,38 @@ export default function CustomerCustomize({
                                         />
                                         <InputError message={errors.contact_email} className="mt-1" />
                                     </div>
+
+                                    <div>
+                                        <Label htmlFor="contact_number" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
+                                            Contact Number <span className="text-rose-500">*</span>
+                                        </Label>
+                                        <Input
+                                            id="contact_number"
+                                            type="tel"
+                                            required
+                                            placeholder="e.g. 09171234567"
+                                            value={data.contact_number}
+                                            onChange={(e) => setData('contact_number', e.target.value)}
+                                            className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
+                                        />
+                                        <InputError message={errors.contact_number} className="mt-1" />
+                                    </div>
+                                </div>
+
+                                <div className="mt-4">
+                                    <Label htmlFor="delivery_address" className="text-xs font-semibold uppercase tracking-wider text-[#161614] dark:text-[#F4F4F0]">
+                                        Complete Delivery Address <span className="text-rose-500">*</span>
+                                    </Label>
+                                    <Textarea
+                                        id="delivery_address"
+                                        required
+                                        rows={3}
+                                        placeholder="House/Unit No., Street, Barangay, City/Municipality, Province, ZIP Code"
+                                        value={data.delivery_address}
+                                        onChange={(e) => setData('delivery_address', e.target.value)}
+                                        className="mt-1 border-[#E5E0D8] dark:border-[#2A2F2C] focus-visible:ring-[#1B4332] dark:focus-visible:ring-[#34A874]"
+                                    />
+                                    <InputError message={errors.delivery_address} className="mt-1" />
                                 </div>
                             </div>
                         </div>

@@ -1,5 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import InputError from '@/components/input-error';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -147,6 +148,7 @@ export default function AdminFinishes({ finishes }: Props) {
                                 ))}
                             </tbody>
                         </table>
+                        <Pagination links={finishes.links} className="border-t border-[#E5E0D8] dark:border-[#2A2F2C] px-4" />
                     </div>
                 </div>
             </div>

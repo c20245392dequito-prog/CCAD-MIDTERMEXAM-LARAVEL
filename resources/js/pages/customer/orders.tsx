@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
+import { Pagination } from '@/components/pagination';
 import { Head, Link } from '@inertiajs/react';
 import { Armchair, CheckCircle2, Eye, Plus, Sparkles } from 'lucide-react';
 
@@ -167,6 +168,7 @@ export default function CustomerOrders({ orders }: Props) {
                                 </table>
                             </div>
                         )}
+                        <Pagination links={orders.links} className="border-t border-[#E5E0D8] dark:border-[#2A2F2C] px-4" />
                     </div>
                 </div>
             </div>

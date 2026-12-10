@@ -21,11 +21,15 @@ type Order = {
     id: number;
     client_name: string;
     contact_email: string;
+    contact_number?: string;
+    delivery_address?: string;
     custom_dimensions: string;
     base_cost: string;
     customization_fee: string;
     deposit_paid: string;
     total_price: string;
+    total_amount_paid: string;
+    payment_status: string;
     manufacturing_status: string;
     deposit_verified: boolean;
     deposit_verified_at: string | null;
@@ -34,6 +38,14 @@ type Order = {
     wood_type?: { name: string };
     finish?: { color_name: string };
     verified_by?: { name: string };
+    payments?: {
+        id: number;
+        amount: string;
+        payment_method: string;
+        reference_notes: string | null;
+        created_at: string;
+        recorded_by?: { name: string };
+    }[];
 };
 
 type Props = {
@@ -50,8 +62,9 @@ const money = (val: string | number) =>
 export default function CustomerTrack({ order }: Props) {
     const totalPrice = Number(order.total_price);
     const depositPaid = Number(order.deposit_paid);
+    const totalAmountPaid = Number(order.total_amount_paid ?? order.deposit_paid);
     const minRequiredDeposit = totalPrice * 0.40;
-    const remainingBalance = Math.max(0, totalPrice - depositPaid);
+    const remainingBalance = Math.max(0, totalPrice - totalAmountPaid);
 
     const depositForm = useForm({
         deposit_paid: String(depositPaid),
@@ -76,7 +89,9 @@ export default function CustomerTrack({ order }: Props) {
     // 2 = In Production
     // 3 = Completed
     let activeStep = 0;
-    if (order.manufacturing_status === 'Completed') {
+    if (order.manufacturing_status === 'Delivered') {
+        activeStep = 4;
+    } else if (order.manufacturing_status === 'Completed') {
         activeStep = 3;
     } else if (order.manufacturing_status === 'In Production') {
         activeStep = 2;
@@ -85,10 +100,11 @@ export default function CustomerTrack({ order }: Props) {
     }
 
     const steps = [
-        { label: 'Order Submitted', desc: 'Received & specifications logged', icon: Clock },
-        { label: 'Deposit Verified', desc: '40% minimum requirement met', icon: ShieldCheck },
-        { label: 'Still on Customization', desc: 'Crafting, timber cutting & finishing active', icon: Hammer },
-        { label: 'Completed', desc: 'Quality inspection & finished piece', icon: CheckCircle2 },
+        { label: 'Order Submitted',       desc: 'Received & specifications logged',              icon: Clock },
+        { label: 'Deposit Verified',       desc: '40% minimum requirement met',                   icon: ShieldCheck },
+        { label: 'Still on Customization', desc: 'Crafting, timber cutting & finishing active',   icon: Hammer },
+        { label: 'Completed',              desc: 'Quality inspection & finished piece',            icon: CheckCircle2 },
+        { label: 'Delivered',              desc: 'Order delivered to customer',                    icon: UserCheck },
     ];
 
     return (
@@ -244,26 +260,38 @@ export default function CustomerTrack({ order }: Props) {
                                     <span>Model Base Cost:</span>
                                     <span className="font-mono font-semibold text-white">{money(order.base_cost)}</span>
                                 </div>
-
                                 <div className="flex items-center justify-between text-[#B68D40] dark:text-[#D4AF37]">
                                     <span>Customization Fee:</span>
                                     <span className="font-mono font-semibold text-white">{money(order.customization_fee)}</span>
                                 </div>
-
                                 <div className="border-t border-[#1B4332] dark:border-[#34A874]/60 pt-3 flex items-center justify-between font-serif text-base font-bold text-white">
                                     <span>Total Contract Price:</span>
                                     <span className="font-mono text-xl text-[#B68D40] dark:text-[#D4AF37]">{money(order.total_price)}</span>
                                 </div>
-
                                 <div className="flex items-center justify-between text-[#B68D40] dark:text-[#D4AF37] pt-2">
-                                    <span>Deposit Recorded:</span>
+                                    <span>Initial Deposit:</span>
                                     <span className="font-mono font-semibold text-white">{money(order.deposit_paid)}</span>
                                 </div>
-
+                                <div className="flex items-center justify-between text-[#B68D40] dark:text-[#D4AF37]">
+                                    <span>Total Amount Paid:</span>
+                                    <span className="font-mono font-semibold text-emerald-400">{money(totalAmountPaid)}</span>
+                                </div>
                                 <div className="flex items-center justify-between text-[#B68D40] dark:text-[#D4AF37]">
                                     <span>Remaining Balance:</span>
-                                    <span className="font-mono font-semibold text-white">{money(remainingBalance)}</span>
+                                    <span className={`font-mono font-semibold ${remainingBalance > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>{money(remainingBalance)}</span>
                                 </div>
+                                {order.payment_status && (
+                                    <div className="flex items-center justify-between pt-1">
+                                        <span className="text-[#B68D40] dark:text-[#D4AF37]">Payment Status:</span>
+                                        <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                                            order.payment_status === 'Fully Paid' ? 'bg-emerald-900/50 text-emerald-300 border-emerald-700' :
+                                            order.payment_status === 'Partially Paid' ? 'bg-blue-900/50 text-blue-300 border-blue-700' :
+                                            'bg-rose-900/50 text-rose-300 border-rose-700'
+                                        }`}>
+                                            {order.payment_status}
+                                        </span>
+                                    </div>
+                                )}
                             </div>
 
                             {/* 40% Deposit Rule Status */}
@@ -301,9 +329,10 @@ export default function CustomerTrack({ order }: Props) {
                                 )}
                             </div>
 
-                            {/* Pending Order Customer Controls */}
+                            {/* Pending Order Customer Controls — only show when Pending */}
                             {order.manufacturing_status === 'Pending' && (
                                 <div className="space-y-3 border-t border-white/15 pt-4">
+                                    {/* Update deposit only when not yet verified */}
                                     {!order.deposit_verified && (
                                         <form onSubmit={handleUpdateDeposit} className="space-y-2">
                                             <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]">
@@ -327,6 +356,9 @@ export default function CustomerTrack({ order }: Props) {
                                                     Update
                                                 </Button>
                                             </div>
+                                            {depositForm.errors.deposit_paid && (
+                                                <p className="text-xs text-rose-300">{depositForm.errors.deposit_paid}</p>
+                                            )}
                                         </form>
                                     )}
 
@@ -341,8 +373,48 @@ export default function CustomerTrack({ order }: Props) {
                                     </Button>
                                 </div>
                             )}
+
+                            {/* Cancelled Order notice */}
+                            {order.manufacturing_status === 'Cancelled' && (
+                                <div className="border-t border-white/15 pt-4">
+                                    <div className="flex items-center gap-2 rounded-xl bg-rose-500/10 border border-rose-400/40 px-4 py-3 text-xs text-rose-200">
+                                        <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                                        <span>This order has been cancelled and is no longer active.</span>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
+
+                    {/* Payment Transaction History */}
+                    {order.payments && order.payments.length > 0 && (
+                        <div className="rounded-2xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-6 sm:p-8 shadow-sm">
+                            <div className="flex items-center gap-2 border-b border-[#E5E0D8]/60 dark:border-[#2A2F2C] pb-4 mb-4">
+                                <DollarSign className="h-5 w-5 text-[#1B4332] dark:text-[#D4AF37]" />
+                                <h3 className="font-serif text-lg font-bold text-[#161614] dark:text-[#F4F4F0]">Payment History</h3>
+                            </div>
+                            <div className="space-y-3">
+                                {order.payments.map((p, i) => (
+                                    <div key={p.id} className="flex items-start justify-between rounded-xl bg-[#FAF9F6] dark:bg-[#0F1110] border border-[#E5E0D8] dark:border-[#2A2F2C] p-3">
+                                        <div className="text-xs space-y-0.5">
+                                            <div className="font-semibold text-[#161614] dark:text-[#F4F4F0]">
+                                                Payment #{i + 1} &mdash; {p.payment_method}
+                                            </div>
+                                            {p.reference_notes && (
+                                                <div className="text-[#1B4332] dark:text-[#D4AF37]">Ref: {p.reference_notes}</div>
+                                            )}
+                                            <div className="text-[#1B4332]/70 dark:text-[#D4AF37]/70">
+                                                {new Date(p.created_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })}
+                                            </div>
+                                        </div>
+                                        <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 text-sm">
+                                            {money(p.amount)}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
         </AppLayout>

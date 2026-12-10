@@ -1,5 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import InputError from '@/components/input-error';
+import { Pagination } from '@/components/pagination';
 import { FurnitureImage } from '@/components/furniture-image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -262,6 +263,7 @@ export default function AdminFurnitureModels({ furnitureModels }: Props) {
                                 </tbody>
                             </table>
                         </div>
+                        <Pagination links={furnitureModels.links} className="border-t border-[#E5E0D8] dark:border-[#2A2F2C] px-4" />
                     </div>
                 </div>
             </div>

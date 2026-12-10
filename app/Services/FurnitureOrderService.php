@@ -62,8 +62,7 @@ class FurnitureOrderService
 
             $data['deposit_paid'] = $data['deposit_paid'] ?? 0;
 
-            $data['manufacturing_status'] =
-                $data['manufacturing_status'] ?? 'Pending';
+            $data['manufacturing_status'] = $data['manufacturing_status'] ?? 'Pending';
 
             // Check if initial deposit qualifies for In Production
             $this->checkDeposit(
@@ -72,14 +71,21 @@ class FurnitureOrderService
                 (float) $data['total_price']
             );
 
-            if ((float) $data['deposit_paid'] >= ((float) $data['total_price'] * 0.40)) {
-                $data['deposit_verified'] = $data['deposit_verified'] ?? false;
+            $data['deposit_verified'] = false;
+
+            // Initialize payment tracking — initial deposit counts towards total_amount_paid
+            $data['total_amount_paid'] = (float) $data['deposit_paid'];
+            $totalPrice = (float) $data['total_price'];
+            $totalPaid  = (float) $data['deposit_paid'];
+            if ($totalPaid >= $totalPrice - 0.001) {
+                $data['payment_status'] = 'Fully Paid';
+            } elseif ($totalPaid > 0) {
+                $data['payment_status'] = 'Partially Paid';
             } else {
-                $data['deposit_verified'] = false;
+                $data['payment_status'] = 'Unpaid';
             }
 
-            return CustomOrder::create($data);
-        });
+            return CustomOrder::create($data);        });
     }
 
     public function updateOrder(
@@ -147,13 +153,25 @@ class FurnitureOrderService
             }
 
             $updateData = [
-                'deposit_paid' => $amount,
-                'deposit_verified' => true,
-                'deposit_verified_at' => now(),
-                'verified_by_user_id' => $verifiedByUserId,
+                'deposit_paid'          => $amount,
+                'deposit_verified'      => true,
+                'deposit_verified_at'   => now(),
+                'verified_by_user_id'   => $verifiedByUserId,
             ];
 
-            // Automatically transition Pending orders to In Production ("Still on Customization")
+            // Sync total_amount_paid to reflect verified deposit
+            $totalPaid = max((float) $order->total_amount_paid, $amount);
+            $totalPrice = (float) $order->total_price;
+            $updateData['total_amount_paid'] = $totalPaid;
+            if ($totalPaid >= $totalPrice - 0.001) {
+                $updateData['payment_status'] = 'Fully Paid';
+            } elseif ($totalPaid > 0) {
+                $updateData['payment_status'] = 'Partially Paid';
+            } else {
+                $updateData['payment_status'] = 'Unpaid';
+            }
+
+            // Automatically transition Pending orders to In Production
             if ($order->manufacturing_status === 'Pending') {
                 $updateData['manufacturing_status'] = 'In Production';
             }
@@ -169,7 +187,7 @@ class FurnitureOrderService
         string $status
     ): CustomOrder {
         return DB::transaction(function () use ($order, $status) {
-            $allowed = ['Pending', 'In Production', 'Completed', 'Cancelled'];
+            $allowed = ['Pending', 'In Production', 'Completed', 'Cancelled', 'Delivered'];
 
             if (! in_array($status, $allowed, true)) {
                 throw ValidationException::withMessages([
@@ -177,8 +195,15 @@ class FurnitureOrderService
                 ]);
             }
 
-            // Business rule: 40% deposit must be met before In Production
+            // Business rule: deposit must be VERIFIED (not just ≥40%) before entering production
             if ($status === 'In Production') {
+                if (! $order->deposit_verified) {
+                    throw ValidationException::withMessages([
+                        'manufacturing_status' => 'The deposit must be officially verified by an administrator or staff before this order can enter production. Use the "Verify Deposit" action first.',
+                    ]);
+                }
+
+                // Also enforce the 40% amount rule as a safety net
                 $this->checkDeposit(
                     $status,
                     (float) $order->deposit_paid,
@@ -261,5 +286,95 @@ class FurnitureOrderService
                     "A minimum 40% deposit (₱{$minRequired}) is required before an order can enter production.",
             ]);
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Payment Collection
+    // -------------------------------------------------------------------------
+
+    public function collectPayment(
+        CustomOrder $order,
+        float $amount,
+        string $paymentMethod,
+        ?string $referenceNotes,
+        int $recordedByUserId
+    ): CustomOrder {
+        return DB::transaction(function () use ($order, $amount, $paymentMethod, $referenceNotes, $recordedByUserId) {
+
+            $remaining = (float) $order->total_price - (float) $order->total_amount_paid;
+
+            if ($amount <= 0) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Payment amount must be greater than zero.',
+                ]);
+            }
+
+            if ($amount > $remaining + 0.001) {
+                throw ValidationException::withMessages([
+                    'amount' => "Payment amount (₱" . number_format($amount, 2) . ") exceeds the outstanding balance (₱" . number_format($remaining, 2) . ").",
+                ]);
+            }
+
+            // Record the payment transaction
+            \App\Models\OrderPayment::create([
+                'custom_order_id'      => $order->id,
+                'amount'               => $amount,
+                'payment_method'       => $paymentMethod,
+                'reference_notes'      => $referenceNotes,
+                'recorded_by_user_id'  => $recordedByUserId,
+            ]);
+
+            // Recalculate total_amount_paid from all payment records
+            $newTotalPaid = (float) $order->total_amount_paid + $amount;
+
+            // Determine new payment_status
+            $totalPrice = (float) $order->total_price;
+            if ($newTotalPaid >= $totalPrice - 0.001) {
+                $paymentStatus = 'Fully Paid';
+            } elseif ($newTotalPaid > 0) {
+                $paymentStatus = 'Partially Paid';
+            } else {
+                $paymentStatus = 'Unpaid';
+            }
+
+            $order->update([
+                'total_amount_paid' => $newTotalPaid,
+                'payment_status'    => $paymentStatus,
+            ]);
+
+            return $order->refresh();
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // Delivery
+    // -------------------------------------------------------------------------
+
+    public function markDelivered(CustomOrder $order): CustomOrder
+    {
+        return DB::transaction(function () use ($order) {
+            if ($order->manufacturing_status !== 'Completed') {
+                throw ValidationException::withMessages([
+                    'manufacturing_status' => 'Order must be Completed before it can be marked as Delivered.',
+                ]);
+            }
+
+            if ($order->payment_status !== 'Fully Paid') {
+                throw ValidationException::withMessages([
+                    'payment_status' => 'The full payment must be collected before marking the order as Delivered.',
+                ]);
+            }
+
+            $remaining = (float) $order->total_price - (float) $order->total_amount_paid;
+            if ($remaining > 0.001) {
+                throw ValidationException::withMessages([
+                    'payment_status' => "There is still an outstanding balance of ₱" . number_format($remaining, 2) . ". Please collect full payment first.",
+                ]);
+            }
+
+            $order->update(['manufacturing_status' => 'Delivered']);
+
+            return $order->refresh();
+        });
     }
 }

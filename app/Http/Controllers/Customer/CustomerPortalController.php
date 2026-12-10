@@ -169,7 +169,7 @@ class CustomerPortalController extends Controller
             }
         }
 
-        $customOrder->load(['furnitureModel', 'woodType', 'finish', 'verifiedBy']);
+        $customOrder->load(['furnitureModel', 'woodType', 'finish', 'verifiedBy', 'payments.recordedBy']);
 
         return Inertia::render('customer/track', [
             'order' => $customOrder,

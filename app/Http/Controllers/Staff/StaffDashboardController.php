@@ -54,7 +54,7 @@ class StaffDashboardController extends Controller
     {
         $statusFilter = $request->query('status');
 
-        $query = CustomOrder::with(['furnitureModel', 'woodType', 'finish', 'user', 'verifiedBy'])
+        $query = CustomOrder::with(['furnitureModel', 'woodType', 'finish', 'user', 'verifiedBy', 'payments.recordedBy'])
             ->latest();
 
         if ($statusFilter && in_array($statusFilter, ['Pending', 'In Production', 'Completed', 'Cancelled'], true)) {
@@ -91,11 +91,37 @@ class StaffDashboardController extends Controller
     public function updateStatus(Request $request, CustomOrder $customOrder): RedirectResponse
     {
         $validated = $request->validate([
-            'manufacturing_status' => 'required|string|in:Pending,In Production,Completed,Cancelled',
+            'manufacturing_status' => 'required|string|in:Pending,In Production,Completed,Cancelled,Delivered',
         ]);
 
         $this->service->updateStatus($customOrder, $validated['manufacturing_status']);
 
         return back()->with('success', "Order #{$customOrder->id} status updated to [{$validated['manufacturing_status']}].");
+    }
+
+    public function collectPayment(Request $request, CustomOrder $customOrder): RedirectResponse
+    {
+        $validated = $request->validate([
+            'amount'           => 'required|numeric|min:0.01',
+            'payment_method'   => 'required|string|max:100',
+            'reference_notes'  => 'nullable|string|max:500',
+        ]);
+
+        $this->service->collectPayment(
+            $customOrder,
+            (float) $validated['amount'],
+            $validated['payment_method'],
+            $validated['reference_notes'] ?? null,
+            \Illuminate\Support\Facades\Auth::id()
+        );
+
+        return back()->with('success', "Payment of ₱" . number_format($validated['amount'], 2) . " recorded for Order #{$customOrder->id}.");
+    }
+
+    public function markDelivered(Request $request, CustomOrder $customOrder): RedirectResponse
+    {
+        $this->service->markDelivered($customOrder);
+
+        return back()->with('success', "Order #{$customOrder->id} has been marked as Delivered.");
     }
 }

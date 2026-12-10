@@ -14,6 +14,8 @@ class CustomOrder extends Model
         'user_id',
         'client_name',
         'contact_email',
+        'contact_number',
+        'delivery_address',
         'furniture_model_id',
         'wood_type_id',
         'finish_id',
@@ -23,6 +25,8 @@ class CustomOrder extends Model
         'deposit_paid',
         'total_price',
         'manufacturing_status',
+        'payment_status',
+        'total_amount_paid',
         'deposit_verified',
         'deposit_verified_at',
         'verified_by_user_id',
@@ -35,6 +39,7 @@ class CustomOrder extends Model
             'customization_fee' => 'decimal:2',
             'deposit_paid' => 'decimal:2',
             'total_price' => 'decimal:2',
+            'total_amount_paid' => 'decimal:2',
             'deposit_verified' => 'boolean',
             'deposit_verified_at' => 'datetime',
         ];
@@ -63,5 +68,19 @@ class CustomOrder extends Model
     public function finish(): BelongsTo
     {
         return $this->belongsTo(Finish::class);
+    }
+
+    public function payments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\OrderPayment::class);
+    }
+
+    /**
+     * Outstanding balance = total_price - total_amount_paid
+     * total_amount_paid is recalculated after every payment collection.
+     */
+    public function getRemainingBalanceAttribute(): float
+    {
+        return max(0, (float) $this->total_price - (float) $this->total_amount_paid);
     }
 }

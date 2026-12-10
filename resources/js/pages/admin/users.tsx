@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Head, router, usePage } from '@inertiajs/react';
 import { type SharedData } from '@/types';
@@ -47,23 +48,25 @@ export default function AdminUsers({ users, pendingStaff = [] }: Props) {
     const openRoleModal = (user: UserItem) => {
         setSelectedUser(user);
         setSelectedRole(user.role);
-        setSelectedStatus(user.approval_status || 'approved');
+        // For non-staff roles, approval_status is always 'approved'
+        setSelectedStatus(user.role === 'staff' ? (user.approval_status || 'approved') : 'approved');
     };
 
     const handleRoleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!selectedUser) return;
 
+        // Only send approval_status when the target role is staff
+        const payload: { role: string; approval_status?: string } = { role: selectedRole };
+        if (selectedRole === 'staff') {
+            payload.approval_status = selectedStatus;
+        }
+
         router.patch(
             `/admin/users/${selectedUser.id}/role`,
+            payload,
             {
-                role: selectedRole,
-                approval_status: selectedStatus,
-            },
-            {
-                onSuccess: () => {
-                    setSelectedUser(null);
-                },
+                onSuccess: () => setSelectedUser(null),
             }
         );
     };
@@ -323,6 +326,7 @@ export default function AdminUsers({ users, pendingStaff = [] }: Props) {
                                 })}
                             </tbody>
                         </table>
+                        <Pagination links={users.links} className="border-t border-[#E5E0D8] dark:border-[#2A2F2C] px-4" />
                     </div>
                 </div>
             </div>
@@ -354,11 +358,16 @@ export default function AdminUsers({ users, pendingStaff = [] }: Props) {
                                 </label>
                                 <select
                                     value={selectedRole}
-                                    onChange={(e) => setSelectedRole(e.target.value as any)}
-                                    className="w-full rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] p-2.5 text-sm text-[#161614] dark:text-[#F4F4F0] focus:ring-[#1B4332] dark:focus:ring-[#34A874]"
+                                    onChange={(e) => {
+                                        const role = e.target.value as 'admin' | 'staff' | 'customer';
+                                        setSelectedRole(role);
+                                        // Reset approval status when switching away from staff
+                                        if (role !== 'staff') setSelectedStatus('approved');
+                                    }}
+                                    className="w-full rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-2.5 text-sm text-[#161614] dark:text-[#F4F4F0] focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#34A874]"
                                 >
                                     <option value="customer">Customer (Access Customer Portal only)</option>
-                                    <option value="staff">Production Staff (Access Workshop & Queue)</option>
+                                    <option value="staff">Production Staff (Access Workshop &amp; Queue)</option>
                                     <option value="admin">Administrator (Full Administrative Access)</option>
                                 </select>
                             </div>
@@ -371,9 +380,9 @@ export default function AdminUsers({ users, pendingStaff = [] }: Props) {
                                     <select
                                         value={selectedStatus}
                                         onChange={(e) => setSelectedStatus(e.target.value as any)}
-                                        className="w-full rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] p-2.5 text-sm text-[#161614] dark:text-[#F4F4F0] focus:ring-[#1B4332] dark:focus:ring-[#34A874]"
+                                        className="w-full rounded-xl border border-[#E5E0D8] dark:border-[#2A2F2C] bg-white dark:bg-[#181B19] p-2.5 text-sm text-[#161614] dark:text-[#F4F4F0] focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#34A874]"
                                     >
-                                        <option value="approved">Approved & Active (Can log in)</option>
+                                        <option value="approved">Approved &amp; Active (Can log in)</option>
                                         <option value="pending">Pending Approval (Awaiting admin)</option>
                                         <option value="rejected">Cancelled / Declined (Cannot log in)</option>
                                     </select>
